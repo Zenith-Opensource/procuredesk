@@ -212,3 +212,74 @@ tbody tr:hover {
         padding: 18px;
     }
 }
+
+.input-editor {
+    margin-top: 12px;
+}
+
+.editor-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.editor-field {
+    min-width: 0;
+}
+
+.editor-field span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.editor-field input,
+.editor-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+    font: 14px system-ui, sans-serif;
+}
+
+.editor-field input:focus,
+.editor-field select:focus {
+    outline: 2px solid #99f6e4;
+    border-color: var(--primary);
+}
+
+.add-row {
+    background: transparent;
+    color: var(--primary);
+    border: 1px dashed var(--primary);
+    margin-top: 4px;
+    padding: 9px;
+    font-size: 13px;
+}
+
+.add-row:hover {
+    background: #f0fdfa;
+}
+
+.remove-row {
+    grid-column: 1 / -1;
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 7px;
+    margin-top: 0;
+    font-size: 12px;
+}
+
+.remove-row:hover {
+    background: #fecaca;
+}

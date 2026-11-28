@@ -68,10 +68,24 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path=='/style.css':
-            self.respond((ROOT/'style.css').read_bytes(),'text/css')
-        elif self.path=='/':
-            self.respond(render({}).encode(),'text/html; charset=utf-8')
+        if self.path == '/style.css':
+            self.respond(
+                (ROOT / 'style.css').read_bytes(),
+                'text/css'
+            )
+
+        elif self.path == '/script.js':
+            self.respond(
+                (ROOT / 'script.js').read_bytes(),
+                'text/javascript'
+            )
+
+        elif self.path == '/':
+            self.respond(
+                render({}).encode(),
+                'text/html; charset=utf-8'
+            )   
+
         else:
             self.send_error(404)
 
