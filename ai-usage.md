@@ -1,5 +1,9 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+I used ChatGPT to help me understand the project, fix bugs, and add my new feature.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+- It helped me understand the Python functions.
+- It suggested ideas for my Supplier Performance Rating feature.
+- It helped me connect the new feature to the website.
+
+I did not blindly copy the changes. I went through the code, ran the tests, and fixed an issue in my supplier rating test when I passed the input data in the wrong format.
