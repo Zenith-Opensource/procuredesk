@@ -19,14 +19,16 @@ def render(values):
             f'{escape(option_label)}</option>'
             for value,option_label in options
         )
-        return f'<label for="{name}">{escape(label)}</label><select id="{name}" name="{name}">{choices}</select>'
+        return f'<label for="{name}">{escape(label)}</label><select id="{name}" name="{name}" form="procuredesk-form">{choices}</select>'
 
-    inputs = [
-        select_input('sort_by','Quote ranking sort by',SORT_BY_OPTIONS,
+    ranking_controls = ''.join([
+        select_input('sort_by','Sort by',SORT_BY_OPTIONS,
                      values.get('sort_by',DEFAULT_SORT_BY)),
         select_input('sort_direction','Sort direction',SORT_DIRECTION_OPTIONS,
                      values.get('sort_direction',DEFAULT_SORT_DIRECTION)),
-    ]
+    ])
+
+    inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
@@ -45,7 +47,10 @@ def render(values):
         )
         result = ''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            result += '<section><h2>'+escape(title)+'</h2>'
+            if title == 'Quote ranking':
+                result += '<div class="ranking-controls">'+ranking_controls+'</div>'
+            result += '<div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
