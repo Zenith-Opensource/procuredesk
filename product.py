@@ -1,4 +1,5 @@
 from workflows import quote, late, reliability
+from tradeoff import tradeoff, describe
 from inputs import parse, whole, yesno
 TITLE='ProcureDesk'
 PROMPT='Choose a supplier for the campus shop, then check which deliveries need a follow-up.'
@@ -12,11 +13,15 @@ def evaluate(data):
     history=parse(data['history'],[str,whole,whole,whole],'Delivery history')
     ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:r[-1])
     rates=[]
+    rate_by_name={}
     for name,on_time,completed,pending in history:
         if on_time>completed:
             raise ValueError('Delivery history: on-time count exceeds completed count')
         rate=reliability(on_time,completed,pending)
+        rate_by_name[name]=rate
         rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    verdict=tradeoff([{'name':n,'qty':q,'unit':p,'freight':d} for n,q,p,d,_ in ranking],rate_by_name)
     return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
+            ('Cost vs reliability trade-off',['Summary'],[(describe(verdict),)]),
             ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
             ('Supplier reliability',['Supplier','On-time share'],rates)]
