@@ -91,3 +91,45 @@ rewriting the existing Python backend.
 
 I tested the interface and checked that the existing
 calculations continued to work.
+
+## Challenge 7: Finding the optimal supplier allocation
+
+Selecting suppliers based only on their unit prices
+was not sufficient because stock limitations and delivery
+charges also affect the total cost.
+
+I used dynamic programming to compare different quantity
+allocations and store the cheapest possible combinations.
+
+This helped me understand how a larger problem can be
+divided into smaller subproblems.
+
+I verified the algorithm using different supplier prices,
+stock quantities and delivery charges.
+
+## Challenge 8: Importing the optimizer function
+
+While testing the optimizer, I encountered an ImportError
+when importing the newly added plan_purchase function.
+
+The Python interactive shell was already running with
+the previously imported version of the module.
+
+Restarting the Python shell resolved the issue.
+
+Next time, I would restart the shell after modifying
+an imported module.
+
+## Challenge 9: Optimizer table rendering
+
+While styling the new optimizer panels, the recommendation
+results appeared as unformatted text.
+
+The HTML table generation statement was incorrectly placed
+inside the else block.
+
+I corrected the indentation so that every result table
+received its HTML structure regardless of its CSS class.
+
+After restarting the server, both the recommendation and
+optimizer panels were displayed correctly.

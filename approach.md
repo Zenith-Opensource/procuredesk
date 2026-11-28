@@ -24,6 +24,9 @@ and then add a new feature and improve the user interface.
 - `recommendation.py` - Contains the supplier recommendation logic.
 - `test_regression.py` - Tests the three bug fixes.
 - `test_recommendation.py` - Tests the new feature.
+- `optimizer.py` - Finds the minimum-cost purchase allocation
+  across multiple suppliers using dynamic programming.
+- `test_optimizer.py` - Contains tests for the purchase optimizer.
 
 The user enters data through the frontend. `app.py` receives
 the input and passes it to `product.py`, which calls the
@@ -94,7 +97,7 @@ identification and outstanding quantities to the results.
 
 Commit: `3c9d29d`
 
-### Original feature: Smart Supplier Recommendation
+### Original feature 1: Smart Supplier Recommendation
 
 I added a recommendation system because the cheapest
 supplier may not always be the most reliable.
@@ -119,6 +122,39 @@ recommendation.
 
 Commits: `1bf02fa`, `9141eb6`
 
+### Original Feature 2: Multi-Supplier Split Order Optimizer
+
+A single supplier may not always have enough stock to fulfil
+the entire order.
+
+To solve this problem, I implemented a purchase optimizer
+using dynamic programming.
+
+The optimizer considers:
+
+- Required quantity.
+- Available stock of each supplier.
+- Unit price and delivery charges.
+- Maximum budget.
+- Minimum supplier reliability.
+
+The algorithm stores the minimum cost of purchasing different
+quantities and updates the result whenever a cheaper
+combination is found.
+
+For example, buying 100 units from Supplier B costs Rs. 110.
+By purchasing 60 units from A and 40 units from B, the
+optimizer reduces the total cost to Rs. 106, saving Rs. 4.
+
+It also handles insufficient stock, budget limitations and
+suppliers with unknown reliability.
+
+The feature was integrated into the existing dashboard
+using structured stock inputs and optimization settings.
+
+Files: optimizer.py, test_optimizer.py, product.py,
+app.py, index.html, script.js and style.css.
+
 ### UI improvements
 
 I improved the interface by adding:
@@ -134,6 +170,8 @@ I used HTML, CSS and vanilla JavaScript while keeping
 the existing Python backend.
 
 Commits: `9d45229`, `985cdfb`, `834cdc2`, `2685331`
+
+
 
 ## Verification
 
@@ -155,11 +193,14 @@ python3 app.py
 | After Bug 2 | 218 | 83 |
 | After all bug fixes and regression tests | 309 | 0 |
 | After recommendation feature tests | 318 | 0 |
+| After purchase optimizer tests | 332 | 0 |
 
-I added 9 regression tests for the original bugs and
-9 tests for the recommendation feature.
+I added 9 regression tests for the original bugs,
+9 tests for the recommendation engine and 14 tests
+for the purchase optimizer.
 
-The original 300 tests and dataset were not modified.
+The final test suite contains 332 tests, including
+32 newly added tests.
 
 I also manually verified the browser results and tested
 different purchasing strategies and input values.

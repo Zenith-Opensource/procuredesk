@@ -64,6 +64,28 @@ I used ChatGPT to help organize and draft the approach,
 challenges, optimizations and AI usage documentation
 based on the actual development process.
 
+### 7. Multi-Supplier Split Order Optimizer
+
+I used ChatGPT to brainstorm a second original feature
+that would solve a useful procurement problem.
+
+It helped me understand dynamic programming and provided
+implementation code for the purchase optimizer.
+
+It also assisted with:
+
+- Supplier quantity allocation.
+- Stock availability constraints.
+- Budget and minimum reliability requirements.
+- Savings calculations.
+- Automated test cases.
+- Browser integration.
+- Debugging and UI improvements.
+
+I applied the suggested changes locally and verified
+the optimizer using automated tests and manual browser
+testing.
+
 ## Verification
 
 I verified the AI-assisted changes by:
@@ -74,7 +96,9 @@ I verified the AI-assisted changes by:
 - Checking normal inputs and edge cases.
 - Reviewing and committing changes in separate stages.
 
-The final test suite contains 318 tests.
+The final test suite contains 332 tests, including
+32 additional tests for the bug fixes and both
+original features.
 
 I understand that I am responsible for the submitted
 code and must be able to explain its logic and design
