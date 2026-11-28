@@ -26,7 +26,8 @@ def render(values):
         tables = evaluate(datasets)
         result = ''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            slug = title.lower().replace(' ', '-')
+            result += '<section class="'+escape(slug)+'"><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
@@ -69,4 +70,7 @@ if __name__=='__main__':
     port=parser.parse_args().port
     server=HTTPServer(('127.0.0.1',port),Handler)
     print(f'{TITLE} is running at http://127.0.0.1:{port}. Press Ctrl+C to stop.',flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print('\nProcureDesk stopped.')
