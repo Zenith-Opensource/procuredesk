@@ -283,3 +283,60 @@ tbody tr:hover {
 .remove-row:hover {
     background: #fecaca;
 }
+
+.reliability-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reliability-display span {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.progress-track {
+    flex: 1;
+    min-width: 80px;
+    max-width: 220px;
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.progress-fill.high {
+    background: #16a34a;
+}
+
+.progress-fill.medium {
+    background: #d97706;
+}
+
+.progress-fill.low {
+    background: #dc2626;
+}
+
+.recommendation-panel {
+    border: 1px solid #99f6e4;
+    border-top: 4px solid #0f766e;
+    background: #f0fdfa;
+}
+
+.recommendation-panel h2 {
+    color: #115e59;
+}
+
+.recommendation-panel th {
+    background: #ccfbf1;
+}
+
+.recommendation-panel td:first-child {
+    font-weight: 600;
+    width: 35%;
+}

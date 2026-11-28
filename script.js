@@ -1,9 +1,9 @@
 const configurations = {
     quotes: {
-        columns: ["Supplier", "Quantity", "Unit price", "Delivery"],
-        types: ["text", "number", "number", "number"],
-        defaults: ["", "1", "0", "0"],
-        button: "+ Add supplier"
+    columns: ["Supplier", "Quantity", "Unit price (paise)", "Delivery (paise)"],
+    types: ["text", "number", "number", "number"],
+    defaults: ["", "1", "0", "0"],
+    button: "+ Add supplier"
     },
 
     orders: {

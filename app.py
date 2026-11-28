@@ -27,7 +27,12 @@ def render(values):
         tables = evaluate(datasets, strategy)
         result = ''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            section_class = (
+                "recommendation-panel"
+                if title == "Smart Supplier Recommendation"
+                else ""
+            )
+            result += f'<section class="{section_class}"><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'
                 for heading, value in zip(headers, row):
@@ -40,7 +45,30 @@ def render(values):
                             cell = f'<span class="badge badge-danger">{cell}</span>'
                         else:
                             cell = f'<span class="badge badge-success">{cell}</span>'
-                    elif heading == "On-time share" and value == "No completed orders":
+                    elif heading == "On-time share":
+                        if value == "No completed orders":
+                            cell = f'<span class="badge badge-neutral">{cell}</span>'
+
+                        else:
+                            percentage = float(value.rstrip("%"))
+
+                            if percentage >= 80:
+                                color = "high"
+                            elif percentage >= 60:
+                                color = "medium"
+                            else:
+                                color = "low"
+
+                            cell = f'''
+                                <div class="reliability-display">
+                                    <div class="progress-track">
+                                        <div class="progress-fill {color}"
+                                            style="width: {percentage}%">
+                                        </div>
+                                    </div>
+                                    <span>{cell}</span>
+                                </div>
+                            '''
                         cell = f'<span class="badge badge-neutral">{cell}</span>'
 
                     result += f'<td>{cell}</td>'
