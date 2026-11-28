@@ -11,11 +11,23 @@ from product import TITLE, PROMPT, FIELDS, evaluate
 ROOT = Path(__file__).resolve().parent
 
 def render(values):
+    strategy = values.get("strategy", "balanced")
+    quantity_value = values.get("quantity", "100")
+    budget_value = values.get("budget", "")
+    reliability_value = values.get("min_reliability", "")
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
-        inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
-                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+        inputs.append(
+        f'<details class="input-group" open>'
+        f'<summary>{escape(label)}</summary>'
+        f'<small>{escape(hint)}</small>'
+        f'<textarea id="{key}" name="{key}" '
+        f'aria-label="{escape(label)}" '
+        f'rows="{min(6, max(2, example.count(chr(10)) + 1))}" '
+        f'required>{escape(value)}</textarea>'
+        f'</details>'
+        )
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
@@ -23,16 +35,141 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets)
-        result = ''
+        quantity = int(quantity_value)
+
+        budget = (
+            int(budget_value)
+            if budget_value.strip()
+            else None
+            )
+
+        min_reliability = (
+            int(reliability_value)
+            if reliability_value.strip()
+            else None
+        )
+
+        tables = evaluate(
+            datasets,
+            strategy,
+            quantity,
+            budget,
+            min_reliability
+        )
+
+        quote_rows = tables[0][2]
+        order_rows = tables[1][2]
+
+        cheapest_supplier = quote_rows[0][1] if quote_rows else "N/A"
+        lowest_cost = quote_rows[0][6] if quote_rows else 0
+
+        overdue_orders = 0
+        outstanding_units = 0
+
+        for row in order_rows:
+            if row[3] == "Yes":
+                overdue_orders += 1
+                outstanding_units += row[2]
+
+        result = f'''
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>Cheapest supplier</span>
+                    <strong>{escape(str(cheapest_supplier))}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Lowest delivered cost</span>
+                    <strong>₹{lowest_cost / 100:,.2f}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Overdue orders</span>
+                    <strong>{overdue_orders}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Overdue outstanding units</span>
+                    <strong>{outstanding_units}</strong>
+                </div>
+            </div>
+        '''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            if title == "Smart Supplier Recommendation":
+                section_class = "recommendation-panel"
+
+            elif title in (
+                "Multi-Supplier Purchase Optimizer",
+                "Optimized Supplier Allocation"
+            ):
+                section_class = "optimizer-panel"
+
+            else:
+                section_class = ""
+
+            result += (
+                f'<section class="{section_class}"><h2>'
+                +escape(title)
+                +'</h2><div class="scroll"><table><thead><tr>'+
+                ''.join('<th>'+escape(h)
+                +'</th>' for h in headers)+'</tr></thead><tbody>'
+                )
+                
             for row in rows:
-                result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
+                result += '<tr>'
+                for heading, value in zip(headers, row):
+                    cell = escape(str(value))
+
+                    if heading == "Status" and value == "Preferred":
+                        cell = f'<span class="badge badge-success">{cell}</span>'
+                    elif heading == "Overdue?":
+                        if value == "Yes":
+                            cell = f'<span class="badge badge-danger">{cell}</span>'
+                        else:
+                            cell = f'<span class="badge badge-success">{cell}</span>'
+                    elif heading == "On-time share":
+                        if value == "No completed orders":
+                            cell = f'<span class="badge badge-neutral">{cell}</span>'
+
+                        else:
+                            percentage = float(value.rstrip("%"))
+
+                            if percentage >= 80:
+                                color = "high"
+                            elif percentage >= 60:
+                                color = "medium"
+                            else:
+                                color = "low"
+
+                            cell = f'''
+                                <div class="reliability-display">
+                                    <div class="progress-track">
+                                        <div class="progress-fill {color}"
+                                            style="width: {percentage}%">
+                                        </div>
+                                    </div>
+                                    <span>{cell}</span>
+                                </div>
+                            '''
+
+                    result += f'<td>{cell}</td>'
+                result += '</tr>'
+
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+    return Template((ROOT/'index.html').read_text()).substitute(
+        title=TITLE,
+        prompt=PROMPT,
+        fields=''.join(inputs),
+        result=result,
+        cost_selected="selected" if strategy == "cost" else "",
+        reliability_selected="selected" if strategy == "reliability" else "",
+        balanced_selected="selected" if strategy == "balanced" else "",
+        quantity=escape(quantity_value),
+        budget=escape(budget_value),
+        min_reliability=escape(reliability_value),
+        )
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):
@@ -43,10 +180,24 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path=='/style.css':
-            self.respond((ROOT/'style.css').read_bytes(),'text/css')
-        elif self.path=='/':
-            self.respond(render({}).encode(),'text/html; charset=utf-8')
+        if self.path == '/style.css':
+            self.respond(
+                (ROOT / 'style.css').read_bytes(),
+                'text/css'
+            )
+
+        elif self.path == '/script.js':
+            self.respond(
+                (ROOT / 'script.js').read_bytes(),
+                'text/javascript'
+            )
+
+        elif self.path == '/':
+            self.respond(
+                render({}).encode(),
+                'text/html; charset=utf-8'
+            )   
+
         else:
             self.send_error(404)
 

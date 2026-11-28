@@ -1,5 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>$title | Zenith School of AI</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <p class="school">ZENITH SCHOOL OF AI</p>
+            <h1>$title</h1>
+            <p>$prompt</p>
+        </header>
+        <div class="workspace">
+            <section>
+                <h2>Inputs</h2>
+                <form method="post" action="/">
+                    $fields
+
+                    <label for="strategy">Purchasing strategy</label>
+                    <small>
+                        Supplier recommendations compare quoted costs and reliability.
+                        Use the purchase optimizer to account for stock availability,
+                        required quantity and budget.
+                    </small>
+                    <small>Choose what matters most for your purchase.</small>
+
+                    <select id="strategy" name="strategy">
+                        <option value="cost" $cost_selected>Cost-first</option>
+                        <option value="reliability" $reliability_selected>Reliability-first</option>
+                        <option value="balanced" $balanced_selected>Balanced</option>
+                    </select>
+
+                    <details class="input-group" open>
+
+                        <summary>Purchase optimization settings</summary>
+
+                        <label for="quantity">Required quantity</label>
+                        <input type="number" id="quantity" name="quantity" min="1" max="500" value="$quantity" required>
+
+                        <label for="budget">Maximum budget (paise)</label>
+                        <input type="number" id="budget" name="budget" min="0" value="$budget" placeholder="Optional">
+
+                        <label for="min_reliability">Minimum reliability (%)</label>
+                        <input type="number" id="min_reliability" name="min_reliability" min="0" max="100"
+                            value="$min_reliability" placeholder="Optional">
+
+                    </details>
+
+                    <button type="submit">Analyze procurement</button>
+                </form>
+            </section>
+            <article aria-label="Results">$result</article>
+        </div>
+    </main>
+    <script src="/script.js" defer></script>
+</body>
+
+</html>
