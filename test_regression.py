@@ -1,7 +1,7 @@
 """Regression tests added while fixing the three assigned issues."""
 import unittest
 
-from workflows import late, quote
+from workflows import late, quote, reliability
 
 
 class QuoteRegressionTests(unittest.TestCase):
@@ -39,5 +39,18 @@ class LateRegressionTests(unittest.TestCase):
         self.assertFalse(late(35, 30, 5, False))
 
 
-if __name__ == "__main__":
-    unittest.main()
+class ReliabilityRegressionTests(unittest.TestCase):
+    """Issue 3: completed orders only, None when none are complete."""
+
+    def test_pending_orders_are_excluded_from_the_rate(self):
+        # Nine pending orders must not dilute three on-time of four completed.
+        self.assertEqual(reliability(3, 4, 9), 75.0)
+
+    def test_no_completed_orders_returns_none(self):
+        # A supplier with only pending orders has no record to report yet.
+        self.assertIsNone(reliability(0, 0, 8))
+
+    def test_rate_is_rounded_to_one_decimal(self):
+        self.assertEqual(reliability(1, 3, 0), 33.3)
+
+    def test_every_completed_order_on_time_is_a_full_ra

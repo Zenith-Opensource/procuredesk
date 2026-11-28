@@ -112,6 +112,44 @@ would satisfy neither the brief nor the suite.
 Verified in the browser: PO-17 now reads No on its due day, and PO-18 reads
 Yes one day after its due day with four units outstanding.
 
+### Issue 3 - Explain supplier reliability
+
+Commit: "Report on-time share over completed orders only and None when none are complete"
+File: workflows.py, function reliability()
+
+Observed: supplier A showed 50.0% although 3 of its 4 completed orders arrived
+on time, and supplier B showed 0.0% although none of its orders are complete.
+
+Root cause: two defects in one expression. The denominator was
+completed + pending, so orders still in transit diluted the rate, and
+max(1, ...) replaced a zero denominator with 1, which silently produced 0.0
+where the contract requires None.
+
+Evidence: reliability(99, 99, 80) returned 55.3 because 100 * 99 / 179 = 55.3;
+the contract expects 100.0 from 100 * 99 / 99. reliability(0, 0, 8) returned
+0.0 where the student guide states None.
+
+Change: return None when completed <= 0, otherwise
+round(100 * on_time / completed, 1).
+
+None rather than 0.0 because the two answers mean different things to a buyer.
+0.0 says every completed delivery was late; None says there is no record yet.
+product.py already renders None as "No completed orders", which confirms the
+return value was always intended.
+
+The pending parameter is kept although it is unused: data.jsonl and all three
+test modules pass three positional arguments, so the signature is fixed. The
+docstring records why it is accepted and excluded.
+
+Alternative considered and rejected: raising an exception when no orders are
+complete. app.py catches ValueError and renders "Check your input", which
+would present a new supplier with no delivery history as a user input error
+rather than a legitimate state.
+
+Verified in the browser: A now reads 75.0% and B reads "No completed orders".
+Changing B's history row to B,2,2,3 makes B read 100.0%, which confirms the
+rate is computed from completed orders alone.
+
 
 ## Verification
 Environment: Windows, Python 3.14, standard library only.
@@ -125,6 +163,7 @@ Commands:
 | Untouched starter | 300 | 238 |
 | After Issue 1 | 303 | 156 |
 | After Issue 2 | 307 | 83 |
+| After Issue 3 | 311 | 0 |
 
 
 
@@ -142,3 +181,8 @@ Tests added - test_regression.py, QuoteRegressionTests:
   test_delivery_charge_is_added_once_not_per_unit  guards against units * (price + freight)
   test_zero_delivery_is_still_valid                control, free delivery still works
  
+ ReliabilityRegressionTests
+  test_pending_orders_are_excluded_from_the_rate     pending must not dilute
+  test_no_completed_orders_returns_none              the None path
+  test_rate_is_rounded_to_one_decimal                rounding contract
+  test_every_completed_order_on_time_is_a_full_rate  100 percent with pending present
