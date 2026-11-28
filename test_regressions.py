@@ -1,7 +1,11 @@
 """Regression tests covering normal and boundary cases for ProcureDesk workflows."""
 
+import tempfile
 import unittest
+from html import escape
+from pathlib import Path
 
+import app
 import product
 import workflows
 
@@ -59,7 +63,8 @@ class ProductEvaluationRegressionTests(unittest.TestCase):
                 ["Beta", "0", "0", "3"],
             ],
         }
-        tables = product.evaluate(datasets)
+        with tempfile.TemporaryDirectory() as tmp:
+            tables = product.evaluate(datasets, log_path=Path(tmp) / "decisions.json")
         quote_title, _, quote_rows = tables[0]
         order_title, _, order_rows = tables[1]
         history_title, _, history_rows = tables[2]
@@ -101,6 +106,51 @@ class ProductEvaluationRegressionTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             product.evaluate(datasets)
+
+
+class DecisionLogRegressionTests(unittest.TestCase):
+    """Verify saving, loading, and validating Buyer Decision Log entries."""
+
+    def test_save_valid_decision_persists_and_renders_on_dashboard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "decisions.json"
+            reason = "Paid 100 paise extra for 95% on-time delivery"
+            html = app.render(
+                {"action": "save_decision", "supplier": "A", "reason": reason},
+                log_path=log_path,
+            )
+            self.assertIn("Buyer decision log", html)
+            self.assertIn(reason, html)
+            saved = workflows.load_decisions(log_path)
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["supplier"], "A")
+            self.assertEqual(saved[0]["reason"], reason)
+
+    def test_rejects_empty_reason_without_saving(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "decisions.json"
+            html = app.render(
+                {"action": "save_decision", "supplier": "A", "reason": "   "},
+                log_path=log_path,
+            )
+            self.assertIn("Check your input", html)
+            self.assertIn("Decision log: reason cannot be empty.", html)
+            self.assertEqual(workflows.load_decisions(log_path), [])
+
+    def test_rejects_blank_or_unknown_supplier_without_saving(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "decisions.json"
+            for bad_supplier, expected_msg in (
+                ("", "Decision log: supplier cannot be blank."),
+                ("UnknownCo", "Decision log: unknown supplier 'UnknownCo'."),
+            ):
+                page = app.render(
+                    {"action": "save_decision", "supplier": bad_supplier, "reason": "Fastest delivery"},
+                    log_path=log_path,
+                )
+                self.assertIn("Check your input", page)
+                self.assertIn(escape(expected_msg), page)
+            self.assertEqual(workflows.load_decisions(log_path), [])
 
 
 if __name__ == "__main__":
