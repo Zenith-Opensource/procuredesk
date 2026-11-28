@@ -1,0 +1,29 @@
+[
+  {
+    "supplier": "A",
+    "rating": 5,
+    "review": "Excellent product quality and delivered on time.",
+    "product": "Stationery",
+    "date": "2026-11-20",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "A",
+    "rating": 4,
+    "review": "Good quality products and reliable service.",
+    "product": "Notebooks",
+    "date": "2026-11-22",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "B",
+    "rating": 3,
+    "review": "Affordable prices, but delivery could be better.",
+    "product": "Stationery",
+    "date": "2026-11-24",
+    "verified": true,
+    "photos": []
+  }
+]

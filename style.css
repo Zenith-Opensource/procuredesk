@@ -18,3 +18,164 @@ table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+
+
+
+.supplier-directory {
+    background: white;
+    border: 1px solid #cbd7d9;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+}
+
+.supplier-directory h2 {
+    margin-bottom: 4px;
+}
+
+.supplier-subtitle {
+    color: #60757b;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.supplier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.supplier-card {
+    border: 1px solid #dce4e4;
+    border-radius: 10px;
+    padding: 18px;
+    background: #ffffff;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.supplier-card:hover {
+    box-shadow: 0 5px 16px rgba(18, 57, 68, 0.08);
+    transform: translateY(-2px);
+}
+
+.supplier-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.supplier-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #123944;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.supplier-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #18323c;
+}
+
+.supplier-rating {
+    color: #18323c;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.supplier-rating span {
+    color: #e6a400;
+}
+
+.supplier-review-count {
+    color: #60757b;
+    font-size: 13px;
+}
+
+.supplier-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid #e5ebeb;
+    border-bottom: 1px solid #e5ebeb;
+}
+
+.supplier-metric-label {
+    color: #60757b;
+    font-size: 12px;
+}
+
+.supplier-metric-value {
+    font-weight: 700;
+    color: #18323c;
+    font-size: 15px;
+}
+
+.supplier-badge {
+    display: inline-block;
+    background: #e5f4ee;
+    color: #176b50;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.supplier-view-button {
+    display: inline-block;
+    background: #123944;
+    color: white;
+    border-radius: 6px;
+    padding: 9px 14px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 14px;
+}
+
+.supplier-view-button:hover {
+    background: #07675d;
+}
+
+.supplier-reviews-list {
+    margin-top: 18px;
+}
+
+.supplier-review-card {
+    background: #f8faf9;
+    border: 1px solid #dce4e4;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 10px;
+}
+
+.supplier-review-stars {
+    color: #e6a400;
+    letter-spacing: 2px;
+}
+
+.supplier-review-text {
+    color: #18323c;
+    margin: 8px 0;
+}
+
+.supplier-review-meta {
+    color: #60757b;
+    font-size: 12px;
+}
+
+@media(max-width:760px) {
+    .supplier-grid {
+        grid-template-columns: 1fr;
+    }
+}

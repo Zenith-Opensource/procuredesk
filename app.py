@@ -5,10 +5,136 @@ from pathlib import Path
 from string import Template
 from urllib.parse import parse_qs
 import csv
+import json
 from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+def render_reviews():
+    reviews_file = ROOT / 'reviews.json'
+
+    if not reviews_file.exists():
+        return ''
+
+    reviews = json.loads(reviews_file.read_text())
+
+    suppliers = {}
+
+    for review in reviews:
+        name = review['supplier']
+        suppliers.setdefault(name, []).append(review)
+
+    result = '''
+    <section class="supplier-directory">
+        <h2>Supplier Reviews & Ratings</h2>
+        <p class="supplier-subtitle">
+            Compare suppliers at a glance
+        </p>
+        <div class="supplier-grid">
+    '''
+
+    for name, supplier_reviews in suppliers.items():
+        average = sum(
+            review['rating'] for review in supplier_reviews
+        ) / len(supplier_reviews)
+
+        stars = '★' * round(average) + '☆' * (5 - round(average))
+
+        result += f'''
+        <article class="supplier-card">
+            <div class="supplier-card-header">
+                <div class="supplier-avatar">
+                    {escape(name[:1].upper())}
+                </div>
+                <div>
+                    <div class="supplier-name">
+                        Supplier {escape(name)}
+                    </div>
+                    <div class="supplier-rating">
+                        <span>★</span> {average:.1f}/5
+                    </div>
+                    <div class="supplier-review-count">
+                        {len(supplier_reviews)} reviews
+                    </div>
+                </div>
+            </div>
+
+            <div class="supplier-metrics">
+                <div>
+                    <div class="supplier-metric-label">
+                        Customer Rating
+                    </div>
+                    <div class="supplier-metric-value">
+                        {stars}
+                    </div>
+                </div>
+                <div>
+                    <div class="supplier-metric-label">
+                        Total Reviews
+                    </div>
+                    <div class="supplier-metric-value">
+                        {len(supplier_reviews)}
+                    </div>
+                </div>
+            </div>
+
+            <span class="supplier-badge">
+                Customer Feedback
+            </span>
+
+            <a class="supplier-view-button"
+               href="#reviews-{escape(name)}">
+               View Reviews →
+            </a>
+        </article>
+        '''
+
+    result += '</div></section>'
+
+    result += '''
+    <section class="supplier-reviews-list">
+        <h2>Customer Reviews</h2>
+    '''
+
+    for name, supplier_reviews in suppliers.items():
+        result += f'''
+        <div id="reviews-{escape(name)}">
+            <h3>Supplier {escape(name)}</h3>
+        '''
+
+        for review in supplier_reviews:
+            stars = '★' * review['rating'] + '☆' * (5 - review['rating'])
+
+            result += f'''
+            <article class="supplier-review-card">
+                <div class="supplier-review-stars">
+                    {stars}
+                </div>
+
+                <p class="supplier-review-text">
+                    {escape(review['review'])}
+                </p>
+
+                <div class="supplier-review-meta">
+                    {escape(review['product'])}
+                    · {escape(review['date'])}
+                </div>
+            '''
+
+            if review['verified']:
+                result += '''
+                <span class="supplier-badge">
+                    ✓ Verified Purchase
+                </span>
+                '''
+
+            result += '</article>'
+
+        result += '</div>'
+
+    result += '</section>'
+
+    return result
 
 def render(values):
     inputs = []
@@ -32,6 +158,7 @@ def render(values):
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
+    result += render_reviews()
     return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
 
 class Handler(BaseHTTPRequestHandler):
