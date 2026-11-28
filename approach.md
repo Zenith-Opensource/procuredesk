@@ -1,16 +1,20 @@
 # Approach
 
 ## Problem understood
-In your own words, describe the user problem and the behavior that needs to change.
+ProcureDesk helps a buyer compare supplier quotes, find orders that need follow-up, and check supplier delivery reliability. The starter workflow calculations did not follow those rules correctly, so I fixed the calculations in `workflows.py`.
 
 ## Codebase map
-List the files or modules you inspected and explain how data moves through the application.
+The user enters quotes, purchase orders, and delivery history in the browser form. `app.py` reads those values and passes them to `product.py`. The `evaluate()` function in `product.py` parses the rows and calls `quote()`, `late()`, and `reliability()` from `workflows.py`. It returns tables, which `app.py` displays in the browser.
 
 ## Plan
-Describe the implementation steps and why you chose them. Include important alternatives you considered.
+I checked the issue descriptions and the supplied tests, then updated each workflow to match the expected behavior. I kept the existing function names and arguments so `product.py` can continue calling them.
 
 ## Implementation summary
-Link each change to its GitHub issue, commit, or PR file. Explain how the pieces fit together.
+- `quote()` now returns the unit cost multiplied by quantity, plus the delivery charge once per order.
+- `late()` returns true only when today is after the due day, units are still outstanding, and the order is active.
+- `reliability()` calculates the on-time percentage from completed orders only. It returns `None` when there are no completed orders, avoiding division by zero.
+
+I have not implemented the required original feature yet.
 
 ## Verification
-List commands run, tests added or changed, and observed results. Include screenshots or sample output where useful.
+I ran `py -3 -m unittest discover -v`. The run reported 300 tests and ended with `OK`. These are the supplied tests; I have not added my own regression tests yet. I still need to demonstrate the workflows in the browser and record the observed results.

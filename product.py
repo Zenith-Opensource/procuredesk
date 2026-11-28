@@ -10,6 +10,10 @@ def evaluate(data):
     quotes=parse(data['quotes'],[str,whole,whole,whole],'Supplier quotes')
     orders=parse(data['orders'],[str,whole,whole,whole,yesno],'Purchase orders')
     history=parse(data['history'],[str,whole,whole,whole],'Delivery history')
+    overdue_count = sum(
+            1 for _, today, due, remaining, active in orders
+            if late(today, due, remaining, active)
+        )
     ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:r[-1])
     rates=[]
     for name,on_time,completed,pending in history:
@@ -19,4 +23,6 @@ def evaluate(data):
         rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
     return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
             ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
+            ('Overdue order count', ['Count'], [(overdue_count,)]),
             ('Supplier reliability',['Supplier','On-time share'],rates)]
+    
