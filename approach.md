@@ -15,7 +15,7 @@ Nothing crashes and every number looks plausible, which is why these defects
 survive a casual look at the page. Each one changes a real buyer decision: the
 wrong supplier is recommended, the wrong order is chased, and a dependable
 supplier is made to look unreliable.
-This document records the first issue. The remaining two are in progress.
+All three issues are fixed and documented below.
 ## Codebase map
 Two entry paths reach the same three functions.
 
@@ -85,6 +85,32 @@ Why quotes with free delivery passed before the fix: when freight is 0 the
 dropped term makes no difference, so quote(3, 425, 0) = 1275 was correct by
 accident. That case is kept as a control in the regression tests to confirm
 the fix did not break free delivery.
+### Issue 2 - Identify overdue orders
+
+Commit: "Flag orders overdue only after the due day while units remain on an active order"
+File: workflows.py, function late()
+
+Observed: the dashboard marked PO-17 overdue although today is its due day,
+and marked every supplied order overdue regardless of its state.
+
+Root cause: late() returned `today >= due` and ignored both the `remaining`
+and `active` parameters. Three separate defects in a single expression.
+
+Evidence, each case isolating one condition:
+  late(51, 51, 22, True)   returned True, expected False -> >= should be >
+  late(54, 52, 0,  True)   returned True, expected False -> remaining ignored
+  late(53, 50, 21, False)  returned True, expected False -> active ignored
+
+Change: return active and remaining > 0 and today > due.
+
+Alternative considered and rejected: keeping late() purely about dates and
+filtering closed or inactive orders in product.py before calling it. ISSUES.md
+states all three conditions as the contract for late() itself, and all three
+test modules call late() directly with four arguments, so an upstream filter
+would satisfy neither the brief nor the suite.
+
+Verified in the browser: PO-17 now reads No on its due day, and PO-18 reads
+Yes one day after its due day with four units outstanding.
 
 
 ## Verification
@@ -98,6 +124,9 @@ Commands:
 | --- | --- | --- |
 | Untouched starter | 300 | 238 |
 | After Issue 1 | 303 | 156 |
+| After Issue 2 | 307 | 83 |
+
+
 
 Issue 1 cleared 82 failures. I predicted before the change that roughly a
 third of the suite exercised quote(); the measured drop confirmed it. The
@@ -112,3 +141,4 @@ Tests added - test_regression.py, QuoteRegressionTests:
   test_delivery_charge_is_included                 freight > 0 is added
   test_delivery_charge_is_added_once_not_per_unit  guards against units * (price + freight)
   test_zero_delivery_is_still_valid                control, free delivery still works
+ 
