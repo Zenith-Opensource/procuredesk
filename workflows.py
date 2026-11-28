@@ -1,5 +1,5 @@
 def quote(units, price, freight):
-    return units * price
+    return units * price + freight
 
 def late(today, due, remaining, active):
     return today >= due
