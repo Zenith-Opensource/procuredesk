@@ -3,9 +3,9 @@ from inputs import parse, whole, yesno
 TITLE='ProcureDesk'
 PROMPT='Choose a supplier for the campus shop, then check which deliveries need a follow-up.'
 FIELDS=[
- ('quotes','Supplier quotes','Supplier, units requested, price per unit (paise), delivery per order (paise)','A,10,100,200\nB,10,110,0'),
- ('orders','Purchase orders','Order, today (day number), due day, units still due, active (yes/no)','PO-17,12,12,4,yes\nPO-18,12,11,4,yes'),
- ('history','Delivery history','Supplier, on-time deliveries, completed deliveries, pending orders','A,3,4,2\nB,0,0,3')]
+ ('quotes','Supplier quotes','Supplier, units requested, price per unit (paise), delivery per order (paise)','A,10,100,200\nB,10,110,0\nC,10,95,250\nD,10,105,100\nE,10,98,150'),
+ ('orders','Purchase orders','Order, today (day number), due day, units still due, active (yes/no)','PO-17,12,12,4,yes\nPO-18,12,11,4,yes\nPO-19,12,14,2,yes\nPO-20,12,10,0,no\nPO-21,12,13,5,yes'),
+ ('history','Delivery history','Supplier, on-time deliveries, completed deliveries, pending orders','A,3,4,2\nB,1,2,1\nC,5,5,0\nD,8,9,1\nE,12,12,0')]
 def evaluate(data):
     quotes=parse(data['quotes'],[str,whole,whole,whole],'Supplier quotes')
     orders=parse(data['orders'],[str,whole,whole,whole,yesno],'Purchase orders')
@@ -19,4 +19,4 @@ def evaluate(data):
         rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
     return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
             ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
-            ('Supplier reliability',['Supplier','On-time share'],rates)]
+            ('Supplier reliability',['Supplier','Credibility'],rates)]

@@ -1,5 +1,150 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>$title | Zenith School of AI</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <p class="school">ZENITH SCHOOL OF AI</p>
+            <h1>$title</h1>
+            <p>$prompt</p>
+        </header>
+
+        <div class="workspace">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <section class="sidebar-card">
+                    <h2>Inputs</h2>
+                    <form method="post" action="/">
+                        $fields
+                        <button type="submit">Run example</button>
+                    </form>
+                </section>
+
+                <section class="sidebar-card sidebar-nav-card">
+                    <h2>Analytics & Feedback</h2>
+                    <p class="sidebar-subtext">Interactive fulfillment analytics and verified supplier reviews:</p>
+                    
+                    <div class="sidebar-features-list">
+                        <!-- Feature 1: Delivery History -->
+                        <div class="sidebar-feature-card">
+                            <div class="feature-card-header">
+                                <span class="feature-icon">🚚</span>
+                                <div class="feature-text">
+                                    <h4>Delivery History</h4>
+                                    <p>Fulfillment records, on-time rates & past items</p>
+                                </div>
+                            </div>
+                            <button type="button" class="sidebar-action-btn" data-modal="delivery-history-modal">
+                                Open Delivery History →
+                            </button>
+                        </div>
+
+                        <!-- Feature 2: Supplier Ratings -->
+                        <div class="sidebar-feature-card">
+                            <div class="feature-card-header">
+                                <span class="feature-icon">★</span>
+                                <div class="feature-text">
+                                    <h4>Supplier Ratings</h4>
+                                    <p>Compare ratings & reviews for all 5 suppliers</p>
+                                </div>
+                            </div>
+                            <button type="button" class="sidebar-action-btn highlight" data-modal="supplier-ratings-modal">
+                                Open Supplier Ratings →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Main Results Area -->
+            <article aria-label="Results" class="results-container">
+                $result
+            </article>
+        </div>
+
+        <script>
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            
+            document.querySelectorAll('.review-modal.active').forEach(m => {
+                if (m !== modal) m.classList.remove('active');
+            });
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modal) {
+            if (!modal) return;
+            modal.classList.remove('active');
+            if (!document.querySelector('.review-modal.active')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Global click delegator
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('[data-modal]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                openModal(trigger.dataset.modal);
+                return;
+            }
+
+            const closeBtn = event.target.closest('.modal-close');
+            if (closeBtn) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeModal(closeBtn.closest('.review-modal'));
+                return;
+            }
+
+            if (event.target.classList.contains('review-modal')) {
+                closeModal(event.target);
+                return;
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                const activeModals = document.querySelectorAll('.review-modal.active');
+                if (activeModals.length > 0) {
+                    activeModals.forEach(closeModal);
+                }
+            }
+        });
+
+        // Direct URL hash opening
+        function checkHash() {
+            const hash = window.location.hash;
+            if (!hash) return;
+
+            let targetId = null;
+            if (hash.startsWith('#reviews-')) {
+                targetId = 'supplier-modal-' + hash.replace('#reviews-', '');
+            } else if (hash.startsWith('#')) {
+                targetId = hash.substring(1);
+            }
+
+            if (targetId) {
+                openModal(targetId);
+            }
+        }
+
+        window.addEventListener('load', checkHash);
+        window.addEventListener('hashchange', checkHash);
+        </script>
+    </main>
+</body>
+
+</html>

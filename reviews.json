@@ -1,0 +1,155 @@
+[
+  {
+    "supplier": "A",
+    "rating": 5,
+    "review": "Excellent product quality and delivered on time.",
+    "product": "Stationery",
+    "date": "2026-11-20",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "A",
+    "rating": 4,
+    "review": "Good quality products and reliable service.",
+    "product": "Notebooks",
+    "date": "2026-11-22",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "A",
+    "rating": 5,
+    "review": "Bulk pens, gel markers, and highlighters exceeded expectations. Will reorder soon.",
+    "product": "Writing Instruments",
+    "date": "2026-11-25",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "B",
+    "rating": 4,
+    "review": "Affordable wholesale pricing, great for large campus student orientations.",
+    "product": "Stationery",
+    "date": "2026-11-24",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "B",
+    "rating": 4,
+    "review": "Standard quality file folders and storage boxes. Packaging was sturdy.",
+    "product": "File Folders",
+    "date": "2026-11-25",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "B",
+    "rating": 4,
+    "review": "Good value overall, customer support helped resolve tracking quickly.",
+    "product": "Binders",
+    "date": "2026-11-26",
+    "verified": false,
+    "photos": []
+  },
+  {
+    "supplier": "C",
+    "rating": 5,
+    "review": "Scientific calculators arrived in pristine condition right before semester exams.",
+    "product": "Scientific Calculators",
+    "date": "2026-11-18",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "C",
+    "rating": 5,
+    "review": "Outstanding quality graphing tools and rechargeable battery packs.",
+    "product": "Graphing Tools",
+    "date": "2026-11-21",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "C",
+    "rating": 5,
+    "review": "Ultra-fast express dispatch and premium grade adapters. Best tech supplier on campus.",
+    "product": "Electronic Accessories",
+    "date": "2026-11-26",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "C",
+    "rating": 4,
+    "review": "High capacity USB drives and cables. Reliable performance for computer lab setups.",
+    "product": "USB Drives",
+    "date": "2026-11-27",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "D",
+    "rating": 5,
+    "review": "Ergonomic desk organizers and monitor risers are top notch and sturdy.",
+    "product": "Desk Organizers",
+    "date": "2026-11-19",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "D",
+    "rating": 5,
+    "review": "Magnetic mobile whiteboards for tutorial rooms. Excellent build quality.",
+    "product": "Whiteboards",
+    "date": "2026-11-23",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "D",
+    "rating": 4,
+    "review": "LED study lamps with adjustable brightness. Students love them in the reading hall.",
+    "product": "Desk Lamps",
+    "date": "2026-11-25",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "E",
+    "rating": 5,
+    "review": "Prompt shipment of bulk curriculum textbooks and course study guides.",
+    "product": "Textbooks",
+    "date": "2026-11-15",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "E",
+    "rating": 5,
+    "review": "All physics and chemistry lab manuals arrived neatly shrink-wrapped and indexed.",
+    "product": "Lab Manuals",
+    "date": "2026-11-20",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "E",
+    "rating": 5,
+    "review": "Top tier academic publisher and distributor. Exemplary on-time reliability record.",
+    "product": "Reference Manuals",
+    "date": "2026-11-24",
+    "verified": true,
+    "photos": []
+  },
+  {
+    "supplier": "E",
+    "rating": 4,
+    "review": "Crisp printing and thick durable covers on custom university coursepacks.",
+    "product": "Custom Coursepacks",
+    "date": "2026-11-27",
+    "verified": true,
+    "photos": []
+  }
+]
