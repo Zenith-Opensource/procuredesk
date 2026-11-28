@@ -27,7 +27,7 @@ def load_tests(loader, standard_tests, pattern):
         for operation, arguments, expected in scenarios(index):
             def check(operation=operation, arguments=arguments, expected=expected):
                 actual = getattr(workflows, operation)(*arguments)
-                unittest.TestCase().assertEqual(actual, expected, f"{operation}{arguments!r}")
+                unittest.TestCase().assertEqual(actual, expected, f"{operation}{arguments!r}"
 
             suite.addTest(unittest.FunctionTestCase(check, description=f"{operation}_scale_{index + 1:02d}"))
     return suite

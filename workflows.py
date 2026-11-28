@@ -6,6 +6,6 @@ def late(today, due, remaining, active):
 
 def reliability(on_time, completed, pending):
 #    return round(100 * on_time / max(1, completed + pending), 1)
-    if completed + pending == 0:
+    if completed == 0:
         return None
-    return round(100* on_time/(completed + pending), 1)
+    return round(100* on_time/(completed ), 1)
