@@ -1,5 +1,104 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title | Zenith School of AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+const savedTheme = localStorage.getItem('procuredesk-theme');
+document.documentElement.dataset.theme =
+    savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page-shell">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-meta">
+        <p class="school">ZENITH SCHOOL OF AI</p>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-indicator" aria-hidden="true"></span>
+          <span class="theme-label">Dark mode</span>
+        </button>
+      </div>
+      <div class="masthead-title-row">
+        <h1>$title</h1>
+        <p class="masthead-prompt">$prompt</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="input-rail" aria-label="Procurement inputs">
+      <section class="input-panel">
+        <div class="panel-header">
+          <h2>Inputs</h2>
+          <span class="format-tag">CSV</span>
+        </div>
+        <form method="post" action="/">
+          $fields
+          <div class="form-actions">
+            <button type="submit" class="submit-btn">Run example</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+
+    <article class="ledger-stream" aria-label="Results">
+      $result
+    </article>
+  </main>
+</div>
+
+<script>
+const themeToggle = document.getElementById('theme-toggle');
+const themeLabel = themeToggle.querySelector('.theme-label');
+
+function updateThemeToggle() {
+    const darkMode = document.documentElement.dataset.theme === 'dark';
+    themeToggle.setAttribute('aria-pressed', String(darkMode));
+    themeToggle.setAttribute('aria-label', darkMode ? 'Switch to light mode' : 'Switch to dark mode');
+    themeLabel.textContent = darkMode ? 'Light mode' : 'Dark mode';
+}
+
+themeToggle.addEventListener('click', () => {
+    const darkMode = document.documentElement.dataset.theme !== 'dark';
+    const theme = darkMode ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('procuredesk-theme', theme);
+    updateThemeToggle();
+});
+
+updateThemeToggle();
+
+// Progressive enhancement for tabular ledger scannability
+document.querySelectorAll('.ledger-stream table').forEach((table) => {
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim().toLowerCase());
+    table.querySelectorAll('tbody tr').forEach((row) => {
+        Array.from(row.children).forEach((cell, idx) => {
+            const text = cell.textContent.trim();
+            const header = headers[idx] || '';
+            if (/^-?\d+(\.\d+)?%?$/.test(text) || /paise|units|days|share|extra/i.test(header)) {
+                if (text !== 'No completed orders' && text !== 'No supplier meets this') {
+                    cell.classList.add('cell-num');
+                }
+            }
+            if (header === 'overdue?' && (text === 'Yes' || text === 'No')) {
+                const badge = document.createElement('span');
+                badge.className = text === 'Yes' ? 'status-badge status-overdue' : 'status-badge status-ok';
+                badge.textContent = text;
+                cell.textContent = '';
+                cell.appendChild(badge);
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
