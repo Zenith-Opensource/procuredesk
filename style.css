@@ -16,7 +16,7 @@ button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 1
 button:hover {background:#0a8276}
 .scroll {overflow:auto}
 table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
-th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
+th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:middle}
 th {background:#eaf3f1}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
 
@@ -78,6 +78,73 @@ th {background:#eaf3f1}
 
 .sidebar-nav-link.highlight:hover {
     background: #d9eee9;
+}
+
+/* Combined Results Card (Putting all three sections in one place) */
+.combined-results-card {
+    background: white;
+    border: 1px solid #cbd7d9;
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(18, 57, 68, 0.04);
+}
+
+.combined-results-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e7eeee;
+}
+
+.combined-results-header h2 {
+    margin: 0 0 4px;
+    color: #123944;
+    font-size: 20px;
+}
+
+.results-subtitle {
+    margin: 0;
+    font-size: 13.5px;
+    color: #60757b;
+}
+
+.combined-results-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.result-block {
+    background: #fbfdfc;
+    border: 1px solid #e0ebe8;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.result-block h3 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    color: #125a55;
+    font-weight: 700;
+}
+
+/* Items Bought Earlier Tag Badges */
+.item-tag {
+    display: inline-block;
+    background: #e5f4ee;
+    color: #136a53;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 12px;
+    margin: 2px 4px 2px 0;
+    border: 1px solid #c9e8dc;
+}
+
+.item-none {
+    color: #8fa0a4;
+    font-size: 12.5px;
+    font-style: italic;
 }
 
 /* Supplier Directory & Cards */
@@ -172,7 +239,7 @@ th {background:#eaf3f1}
     padding: 12px 0;
     border-top: 1px solid #eef2f2;
     border-bottom: 1px solid #eef2f2;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .supplier-metric-label {
@@ -186,6 +253,19 @@ th {background:#eaf3f1}
     color: #18323c;
     font-size: 15px;
     letter-spacing: 1px;
+}
+
+.supplier-bought-section {
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: #f8faf9;
+    border-radius: 6px;
+    border: 1px solid #e8f0ee;
+}
+
+.supplier-bought-section .supplier-metric-label {
+    margin-bottom: 4px;
+    font-weight: 600;
 }
 
 .supplier-badge {

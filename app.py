@@ -11,6 +11,22 @@ from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
 
+def get_supplier_products():
+    reviews_file = ROOT / 'reviews.json'
+    if not reviews_file.exists():
+        return {}
+    try:
+        reviews = json.loads(reviews_file.read_text(encoding='utf-8'))
+        products_by_supplier = {}
+        for r in reviews:
+            supp = r.get('supplier')
+            prod = r.get('product')
+            if supp and prod:
+                products_by_supplier.setdefault(supp, set()).add(prod)
+        return {s: sorted(list(p)) for s, p in products_by_supplier.items()}
+    except Exception:
+        return {}
+
 def render_reviews():
     reviews_file = ROOT / 'reviews.json'
 
@@ -32,7 +48,7 @@ def render_reviews():
     <section class="supplier-directory" id="supplier-ratings">
         <h2>Supplier Ratings & Reviews</h2>
         <p class="supplier-subtitle">
-            Compare suppliers at a glance based on customer feedback
+            Compare suppliers at a glance based on verified customer feedback
         </p>
         <div class="supplier-grid">
     '''
@@ -44,6 +60,13 @@ def render_reviews():
 
         stars = '★' * round(average) + '☆' * (5 - round(average))
         modal_id = f'supplier-modal-{escape(name)}'
+
+        # Unique products bought from this supplier
+        bought_products = sorted(list({r.get('product') for r in supplier_reviews if r.get('product')}))
+        if bought_products:
+            items_preview = ' '.join(f'<span class="item-tag">{escape(p)}</span>' for p in bought_products)
+        else:
+            items_preview = '<span class="item-none">No previous purchases</span>'
 
         result += f'''
         <article class="supplier-card">
@@ -87,6 +110,11 @@ def render_reviews():
                 </div>
             </div>
 
+            <div class="supplier-bought-section">
+                <div class="supplier-metric-label">Items bought earlier:</div>
+                <div class="supplier-bought-tags">{items_preview}</div>
+            </div>
+
             <span class="supplier-badge">
                 Customer Feedback
             </span>
@@ -99,7 +127,7 @@ def render_reviews():
         </article>
         '''
 
-        # Separate review popup for ONLY this supplier
+        # Dedicated review popup for ONLY this supplier
         result += f'''
         <div class="review-modal" id="{modal_id}" role="dialog" aria-modal="true" aria-labelledby="{modal_id}-title">
             <div class="review-modal-content">
@@ -179,18 +207,77 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
-        result = ''
+        
+        # Get items bought earlier per supplier from reviews
+        supplier_products = get_supplier_products()
+
+        # Combine all three result sections in ONE place
+        result = '<section class="combined-results-card" id="procurement-overview">'
+        result += '''
+        <div class="combined-results-header">
+            <h2>Procurement Results & Delivery History</h2>
+            <p class="results-subtitle">All quotation rankings, order tracking, and delivery history consolidated in one place</p>
+        </div>
+        <div class="combined-results-body">
+        '''
+
         for title, headers, rows in tables:
-            section_id = 'delivery-history-section' if 'reliability' in title.lower() or 'delivery' in title.lower() else ''
-            id_attr = f' id="{section_id}"' if section_id else ''
-            result += f'<section{id_attr}><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            # Check if this is the delivery history table
+            if 'reliability' in title.lower() or 'delivery' in title.lower():
+                display_title = '🚚 Delivery History & Supplier Reliability'
+                block_id = ' id="delivery-history-section"'
+                headers = ['Supplier', 'Items bought earlier', 'On-time share']
+                new_rows = []
+                for row in rows:
+                    supp = row[0]
+                    prods = supplier_products.get(supp, [])
+                    if prods:
+                        prods_html = ' '.join(f'<span class="item-tag">{escape(p)}</span>' for p in prods)
+                    else:
+                        prods_html = '<span class="item-none">No previous purchases</span>'
+                    new_rows.append((supp, prods_html, row[1]))
+                rows = new_rows
+            elif 'quote' in title.lower():
+                display_title = '📊 Quote ranking (lowest total first)'
+                block_id = ' id="quote-ranking-section"'
+            else:
+                display_title = '📦 Order follow-up'
+                block_id = ' id="order-followup-section"'
+
+            result += f'''
+            <div class="result-block"{block_id}>
+                <h3>{display_title}</h3>
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>{''.join('<th>'+escape(h)+'</th>' for h in headers)}</tr>
+                        </thead>
+                        <tbody>
+            '''
             for row in rows:
-                result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
-            result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
+                result += '<tr>'
+                for v in row:
+                    val_str = str(v)
+                    # If already formatted HTML tag, don't double escape
+                    if '<span' in val_str:
+                        result += f'<td>{val_str}</td>'
+                    else:
+                        result += f'<td>{escape(val_str)}</td>'
+                result += '</tr>'
+            result += f'''
+                        </tbody>
+                    </table>
+                </div>
+                {'' if rows else '<p>No items to show.</p>'}
+            </div>
+            '''
+
+        result += '</div></section>'
+
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
     
-    # Place rating supplier section under delivery history (Supplier reliability table)
+    # Place rating supplier section under delivery history
     result += render_reviews()
     return Template((ROOT/'index.html').read_text(encoding='utf-8')).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
 
