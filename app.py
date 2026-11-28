@@ -239,7 +239,7 @@ def render_delivery_history_modal(history_rates, supplier_products):
                             <tr>
                                 <th>Supplier</th>
                                 <th>Items bought earlier</th>
-                                <th>On-time share</th>
+                                <th>Credibility</th>
                             </tr>
                         </thead>
                         <tbody>
