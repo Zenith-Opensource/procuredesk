@@ -1,20 +1,27 @@
-* {box-sizing:border-box}
-body {background:#f3f6f6;color:#18323c;font:16px/1.5 system-ui,sans-serif;margin:0}
-main {max-width:1180px;margin:25px auto;padding:0 20px}
-header {background:#123944;color:white;padding:22px 30px;border-radius:12px}
-h1 {font-size:38px;margin:0;letter-spacing:-1px}
-.school {font-size:12px;letter-spacing:2px;color:#a4e6d5;font-weight:700}
-header p {margin:2px 0 8px}
-.workspace {display:grid;grid-template-columns:minmax(260px,0.85fr) minmax(0,1.55fr);gap:16px;margin-top:16px;align-items:start}
-section {background:white;border:1px solid #cbd7d9;border-radius:10px;margin:0 0 14px;padding:17px 20px}
-h2 {font-size:19px;margin:0 0 12px;color:#125a55}
-label,small {display:block}
-label {font-weight:650;margin-top:10px}
-small {color:#405a62;margin:2px 0 5px}
-textarea {width:100%;resize:vertical;font:14px/1.4 monospace;border:1px solid #a5b6b8;border-radius:5px;padding:7px}
-button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 18px;margin-top:10px;font:600 15px system-ui;cursor:pointer}
-.scroll {overflow:auto}
-table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
-th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
-th {background:#eaf3f1}
-@media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+:root { --ink:#17312e; --muted:#647975; --green:#08766a; --green-dark:#123f3a; --line:#dde7e4; --canvas:#f3f7f5; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--canvas); color:var(--ink); font:15px/1.5 Inter,Segoe UI,system-ui,sans-serif }
+.sidebar { position:fixed; inset:0 auto 0 0; width:82px; background:#103934; padding:18px 10px; text-align:center; z-index:10 }
+.brand-mark { width:46px;height:46px;margin:0 auto 24px;border-radius:12px;background:#d8f1e7;color:#103934;display:grid;place-items:center;font-weight:800 }
+.sidebar nav { display:flex;flex-direction:column;gap:8px }
+.sidebar nav a { color:#d7e7e3;text-decoration:none;font-size:11px;padding:10px 4px;border-radius:8px }
+.sidebar nav a.active,.sidebar nav a:hover { background:#1d5049;color:white }
+main { margin-left:82px;max-width:1500px;padding:22px}
+header { min-height:120px;border-radius:16px;padding:24px 28px;color:white;background:linear-gradient(120deg,#123f3a,#08766a);display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px30px rgba(18,63,58,.12)}
+header h1 { margin:2px 0;font-size:34px;letter-spacing:-1px }
+header p { margin:2px 0 }.eyebrow {margin:0;text-transform:uppercase;letter-spacing:1.4px;color:#6d817d;font-size:11px;font-weight:800}.eyebrow.light{color:#abd9cd}
+.live {border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:7px 12px;font-size:12px}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#71ddb9;margin-right:6px}
+.workspace {display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.workspace section,.input-panel {background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.input-panel {position:sticky;top:16px}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-heading h2{margin:3px 0 0;font-size:20px}
+label,small{display:block}label{font-weight:700;margin-top:12px}small{color:var(--muted);font-weight:400;margin:3px 0 6px}
+textarea,input{width:100%;border:1px solid #bfd0cc;border-radius:8px;padding:9px 10px;font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:#fbfdfc}
+textarea:focus,input:focus{outline:2px solid #86cabe;border-color:transparent}
+button{background:var(--green);color:white;border:0;border-radius:8px;padding:11px 16px;margin-top:14px;font-weight:750;cursor:pointer}button:hover{background:#075d54}
+.overview{display:grid!important;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px!important}.metric{border-right:1px solid var(--line);padding:10px 16px}.metric:last-child{border-right:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;margin-top:3px}.metric.alert strong{color:#b54a42}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:11px 10px;border-bottom:1px solid #edf1ef}th{background:#f5f8f7;color:#5d706c;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.badge{display:inline-block;border-radius:20px;padding:3px 8px;background:#edf4f2;color:#54716b;font-size:11px;margin-left:6px}.badge.cheapest{background:#daf1e7;color:#08705f}.badge.danger{background:#fde7e3;color:#b54a42}.overdue-row{background:#fff8f7}
+.progress{height:6px;background:#e8efed;border-radius:6px;margin-top:7px;width:120px}.progress span{display:block;height:100%;background:var(--green);border-radius:6px}
+.empty{color:var(--muted);padding:12px 0}.error-panel{border-left:4px solid #c95a50}.alert-message{margin-top:12px;border-radius:10px;padding:11px 14px}.alert-message.success{background:#daf1e7;color:#0b6659}.alert-message.error{background:#fde7e3;color:#9d4038}
+.decision-form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.decision-form label{margin:0}.decision-form .reason{grid-column:span 2}.decision-form button{align-self:end;height:42px;margin:0}.decision-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}.decision-card{border:1px solid var(--line);border-radius:12px;padding:14px}.decision-card h3{margin:2px 0}.decision-card dl{margin:10px 0}.decision-card dl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #edf1ef;padding:5px 0}.decision-card dt{color:var(--muted)}.decision-card dd{margin:0;font-weight:700}
+@media(max-width:1000px){.workspace{grid-template-columns:260px minmax(0,1fr)}.overview{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.decision-form{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{position:static;width:100%;height:64px;display:flex;align-items:center;padding:8px 12px}.brand-mark{margin:0 12px 0 0}.sidebar nav{flex-direction:row}.sidebar nav a{padding:8px}.sidebar nav a:nth-last-child(-n+2){display:none}main{margin-left:0;padding:10px}header{min-height:100px;padding:18px}.live{display:none}.workspace{display:block}.input-panel{position:static}.overview{grid-template-columns:1fr 1fr}.metric{border:0}.decision-form{grid-template-columns:1fr}.decision-form .reason{grid-column:auto}}

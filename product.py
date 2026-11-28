@@ -10,13 +10,41 @@ def evaluate(data):
     quotes=parse(data['quotes'],[str,whole,whole,whole],'Supplier quotes')
     orders=parse(data['orders'],[str,whole,whole,whole,yesno],'Purchase orders')
     history=parse(data['history'],[str,whole,whole,whole],'Delivery history')
-    ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:r[-1])
+    ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:(r[-1],r[0].lower()))
     rates=[]
     for name,on_time,completed,pending in history:
         if on_time>completed:
             raise ValueError('Delivery history: on-time count exceeds completed count')
         rate=reliability(on_time,completed,pending)
-        rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
-    return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
-            ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
-            ('Supplier reliability',['Supplier','On-time share'],rates)]
+        rates.append((name,completed,on_time,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)','Calculation'],[(n,q,p,d,t,f'{q} x {p} + {d} = {t}') for n,q,p,d,t in ranking]),
+            ('Order follow-up',['Order','Supplier','Today','Due day','Outstanding','Active','Overdue'],[(order,'-',today,due,left,'Yes' if active else 'No','Yes' if late(today,due,left,active) else 'No') for order,today,due,left,active in orders]),
+            ('Supplier reliability',['Supplier','Completed','On-time','Reliability'],rates)]
+
+def evaluate_dashboard(data):
+    quotes=parse(data['quotes'],[str,whole,whole,whole],'Supplier quotes')
+    orders=parse(data['orders'],[str,whole,whole,whole,yesno],'Purchase orders')
+    history=parse(data['history'],[str,whole,whole,whole],'Delivery history')
+    ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:(r[-1],r[0].lower()))
+    rates=[]
+    reliability_by_supplier={}
+    for name,on_time,completed,pending in history:
+        if on_time>completed:
+            raise ValueError('Delivery history: on-time count exceeds completed count')
+        rate=reliability(on_time,completed,pending)
+        reliability_by_supplier[name]=rate
+        rates.append((name,completed,on_time,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    return {
+        'ranking': ranking,
+        'orders': [(order,today,due,left,active,late(today,due,left,active)) for order,today,due,left,active in orders],
+        'rates': rates,
+        'reliability': reliability_by_supplier,
+        'supplier_count': len({name for name,*_ in quotes} | {name for name,*_ in history}),
+        'order_count': len(orders),
+        'overdue_count': sum(1 for _,today,due,left,active in orders if late(today,due,left,active)),
+        'average_reliability': average_reliability(reliability_by_supplier),
+    }
+
+def average_reliability(reliability_by_supplier):
+    values=[value for value in reliability_by_supplier.values() if value is not None]
+    return round(sum(values)/len(values),1) if values else None
