@@ -29,14 +29,36 @@
 
                 <section class="sidebar-card sidebar-nav-card">
                     <h2>Analytics & Feedback</h2>
-                    <p class="sidebar-subtext">Tap below to open interactive popups with full fulfillment history and 5-supplier reviews.</p>
-                    <div class="sidebar-navigation">
-                        <button type="button" class="sidebar-nav-btn" data-modal="delivery-history-modal">
-                            <span class="btn-icon">🚚</span> Delivery History
-                        </button>
-                        <button type="button" class="sidebar-nav-btn highlight" data-modal="supplier-ratings-modal">
-                            <span class="btn-icon">★</span> Supplier Ratings
-                        </button>
+                    <p class="sidebar-subtext">Interactive fulfillment analytics and verified supplier reviews:</p>
+                    
+                    <div class="sidebar-features-list">
+                        <!-- Feature 1: Delivery History -->
+                        <div class="sidebar-feature-card">
+                            <div class="feature-card-header">
+                                <span class="feature-icon">🚚</span>
+                                <div class="feature-text">
+                                    <h4>Delivery History</h4>
+                                    <p>Fulfillment records, on-time rates & past items</p>
+                                </div>
+                            </div>
+                            <button type="button" class="sidebar-action-btn" data-modal="delivery-history-modal">
+                                Open Delivery History →
+                            </button>
+                        </div>
+
+                        <!-- Feature 2: Supplier Ratings -->
+                        <div class="sidebar-feature-card">
+                            <div class="feature-card-header">
+                                <span class="feature-icon">★</span>
+                                <div class="feature-text">
+                                    <h4>Supplier Ratings</h4>
+                                    <p>Compare ratings & reviews for all 5 suppliers</p>
+                                </div>
+                            </div>
+                            <button type="button" class="sidebar-action-btn highlight" data-modal="supplier-ratings-modal">
+                                Open Supplier Ratings →
+                            </button>
+                        </div>
                     </div>
                 </section>
             </aside>

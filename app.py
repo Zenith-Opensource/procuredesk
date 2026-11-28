@@ -54,7 +54,8 @@ def render_reviews():
                     <p class="modal-subtitle">Compare verified supplier performance, review counts, and customer feedback</p>
                 </div>
             </div>
-            <div class="supplier-grid">
+            <div class="modal-body">
+                <div class="supplier-grid">
     '''
 
     for name, supplier_reviews in suppliers.items():
@@ -106,6 +107,7 @@ def render_reviews():
         '''
 
     result += '''
+                </div>
             </div>
         </div>
     </div>
@@ -132,7 +134,8 @@ def render_reviews():
                         </div>
                     </div>
                 </div>
-                <div class="modal-reviews-list">
+                <div class="modal-body">
+                    <div class="modal-reviews-list">
         '''
 
         for review in supplier_reviews:
@@ -159,6 +162,7 @@ def render_reviews():
             '''
 
         result += '''
+                    </div>
                 </div>
             </div>
         </div>
@@ -167,7 +171,7 @@ def render_reviews():
     return result
 
 def render_delivery_history_modal(history_rates, supplier_products):
-    """Generates the dedicated Delivery History popup modal matching the user's design."""
+    """Generates the dedicated Delivery History popup modal with no overflow."""
     result = '''
     <div class="review-modal" id="delivery-history-modal" role="dialog" aria-modal="true" aria-labelledby="delivery-modal-title">
         <div class="review-modal-content modal-large">
@@ -175,17 +179,17 @@ def render_delivery_history_modal(history_rates, supplier_products):
             <div class="modal-header">
                 <h2 id="delivery-modal-title">🚚 Delivery History & Supplier Reliability</h2>
             </div>
-
-            <div class="scroll">
-                <table class="delivery-details-table">
-                    <thead>
-                        <tr>
-                            <th>Supplier</th>
-                            <th>Items bought earlier</th>
-                            <th>On-time share</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+            <div class="modal-body">
+                <div class="scroll">
+                    <table class="delivery-details-table">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Items bought earlier</th>
+                                <th>On-time share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
     '''
 
     for supp, rate_str in history_rates:
@@ -196,21 +200,22 @@ def render_delivery_history_modal(history_rates, supplier_products):
             prods_html = '<span class="item-none">No previous purchases</span>'
 
         result += f'''
-                        <tr>
-                            <td>
-                                <div class="table-supplier-cell">
-                                    <div class="supplier-avatar table-avatar">{escape(supp[:1].upper())}</div>
-                                    <strong>Supplier {escape(supp)}</strong>
-                                </div>
-                            </td>
-                            <td>{prods_html}</td>
-                            <td><strong>{escape(rate_str)}</strong></td>
-                        </tr>
+                            <tr>
+                                <td>
+                                    <div class="table-supplier-cell">
+                                        <div class="supplier-avatar table-avatar">{escape(supp[:1].upper())}</div>
+                                        <strong>Supplier {escape(supp)}</strong>
+                                    </div>
+                                </td>
+                                <td>{prods_html}</td>
+                                <td><strong>{escape(rate_str)}</strong></td>
+                            </tr>
         '''
 
     result += '''
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -241,12 +246,12 @@ def render(values):
                 history_rates = rows
 
         # Main Screen: Displays ONLY primary Quote ranking and Order follow-up tables.
-        # Delivery History and Supplier Ratings are NOT shown on main screen (they are popups).
+        # Clean, uncluttered design with no action banners.
         result = '<section class="procurement-main-card">'
         result += '''
         <div class="main-card-header">
             <h2>Procurement Results</h2>
-            <p class="results-subtitle">Delivered cost rankings and active order status. Tap below or in the sidebar to inspect Delivery History & Ratings.</p>
+            <p class="results-subtitle">Delivered cost rankings and active order follow-ups.</p>
         </div>
         '''
 
@@ -275,29 +280,6 @@ def render(values):
                 {'' if rows else '<p>No items to show.</p>'}
             </div>
             '''
-
-        # Quick action popup launch banner on the main screen
-        result += '''
-        <div class="quick-popup-banner">
-            <div class="popup-action-card">
-                <div class="action-icon">🚚</div>
-                <div class="action-info">
-                    <h4>Delivery History</h4>
-                    <p>Fulfillment records, on-time rates & past items</p>
-                </div>
-                <button type="button" class="action-btn" data-modal="delivery-history-modal">Open Delivery History →</button>
-            </div>
-
-            <div class="popup-action-card">
-                <div class="action-icon">★</div>
-                <div class="action-info">
-                    <h4>Supplier Ratings</h4>
-                    <p>Compare ratings & reviews for all suppliers</p>
-                </div>
-                <button type="button" class="action-btn highlight" data-modal="supplier-ratings-modal">Open Supplier Ratings →</button>
-            </div>
-        </div>
-        '''
 
         result += '</section>'
 
