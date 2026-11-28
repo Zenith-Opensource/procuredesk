@@ -29,7 +29,23 @@ def render(values):
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
-                result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
+                result += '<tr>'
+                for heading, value in zip(headers, row):
+                    cell = escape(str(value))
+
+                    if heading == "Status" and value == "Preferred":
+                        cell = f'<span class="badge badge-success">{cell}</span>'
+                    elif heading == "Overdue?":
+                        if value == "Yes":
+                            cell = f'<span class="badge badge-danger">{cell}</span>'
+                        else:
+                            cell = f'<span class="badge badge-success">{cell}</span>'
+                    elif heading == "On-time share" and value == "No completed orders":
+                        cell = f'<span class="badge badge-neutral">{cell}</span>'
+
+                    result += f'<td>{cell}</td>'
+                result += '</tr>'
+
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
