@@ -180,13 +180,28 @@ th {background:#eaf3f1;color:#123944;font-weight:700}
 .table-supplier-cell {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .table-avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+}
+
+.table-supplier-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.supplier-contact-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 11.5px;
+    color: #557077;
+    font-weight: normal;
 }
 
 /* Items Bought Earlier Tags */
@@ -212,7 +227,7 @@ th {background:#eaf3f1;color:#123944;font-weight:700}
 /* Supplier Ratings Directory (inside popup modal) */
 .supplier-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     gap: 16px;
     padding: 4px 2px;
 }
@@ -235,9 +250,14 @@ th {background:#eaf3f1;color:#123944;font-weight:700}
 
 .supplier-card-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
     margin-bottom: 12px;
+}
+
+.supplier-header-text {
+    flex: 1;
+    min-width: 0;
 }
 
 .supplier-avatar {
@@ -258,6 +278,35 @@ th {background:#eaf3f1;color:#123944;font-weight:700}
     font-size: 17px;
     font-weight: 700;
     color: #18323c;
+}
+
+/* Supplier Contact Details */
+.supplier-contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 8px;
+    font-size: 11.5px;
+    color: #4f6b73;
+    line-height: 1.4;
+}
+
+.supplier-contact-details a {
+    color: #0b675e;
+    text-decoration: none;
+}
+
+.supplier-contact-details a:hover {
+    text-decoration: underline;
+}
+
+.modal-contact-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    margin: 4px 0 8px;
 }
 
 .supplier-rating {
@@ -381,7 +430,7 @@ th {background:#eaf3f1;color:#123944;font-weight:700}
 }
 
 .modal-large {
-    max-width: 860px;
+    max-width: 880px;
     width: 95%;
 }
 

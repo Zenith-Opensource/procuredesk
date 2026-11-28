@@ -11,6 +11,48 @@ from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
 
+SUPPLIER_CONTACTS = {
+    'A': {
+        'company': 'Alpha Campus Supplies Ltd.',
+        'email': 'orders@alphasupplies.com',
+        'phone': '+91 98123 45670',
+        'location': 'Sector 4 Industrial Area, New Delhi'
+    },
+    'B': {
+        'company': 'Bright Stationery & Paper Co.',
+        'email': 'support@brightpaper.com',
+        'phone': '+91 98234 56781',
+        'location': 'Okhla Phase 2, New Delhi'
+    },
+    'C': {
+        'company': 'Apex Tech & Scientific Instruments',
+        'email': 'procure@apextechscientific.com',
+        'phone': '+91 98345 67892',
+        'location': 'Electronics City, Bengaluru'
+    },
+    'D': {
+        'company': 'Delta Ergonomics & Workspace Sol.',
+        'email': 'contact@deltaworkspace.com',
+        'phone': '+91 98456 78903',
+        'location': 'MIDC Tech Zone, Pune'
+    },
+    'E': {
+        'company': 'Elite Academic Press & Distributors',
+        'email': 'sales@eliteacademicpress.com',
+        'phone': '+91 98567 89014',
+        'location': 'College Street Hub, Kolkata'
+    }
+}
+
+def get_supplier_contact(name):
+    key = str(name).strip().upper()
+    return SUPPLIER_CONTACTS.get(key, {
+        'company': f'Supplier {name} Enterprises',
+        'email': f'orders@supplier{name.lower()}.com',
+        'phone': '+91 98000 00000',
+        'location': 'Commercial Logistics Park, India'
+    })
+
 def get_supplier_products():
     reviews_file = ROOT / 'reviews.json'
     if not reviews_file.exists():
@@ -62,6 +104,7 @@ def render_reviews():
         average = sum(review['rating'] for review in supplier_reviews) / len(supplier_reviews)
         stars = '★' * round(average) + '☆' * (5 - round(average))
         modal_id = f'supplier-modal-{escape(name)}'
+        contact = get_supplier_contact(name)
 
         bought_products = sorted(list({r.get('product') for r in supplier_reviews if r.get('product')}))
         if bought_products:
@@ -73,8 +116,13 @@ def render_reviews():
         <article class="supplier-card">
             <div class="supplier-card-header">
                 <div class="supplier-avatar">{escape(name[:1].upper())}</div>
-                <div>
+                <div class="supplier-header-text">
                     <div class="supplier-name">Supplier {escape(name)}</div>
+                    <div class="supplier-contact-details">
+                        <span class="contact-line">✉ <a href="mailto:{escape(contact['email'])}">{escape(contact['email'])}</a></span>
+                        <span class="contact-line">📞 {escape(contact['phone'])}</span>
+                        <span class="contact-line">📍 {escape(contact['location'])}</span>
+                    </div>
                     <div class="supplier-rating"><span>★</span> {average:.1f}/5</div>
                     <div class="supplier-review-count">{len(supplier_reviews)} {'reviews' if len(supplier_reviews) != 1 else 'review'}</div>
                 </div>
@@ -118,6 +166,7 @@ def render_reviews():
         average = sum(review['rating'] for review in supplier_reviews) / len(supplier_reviews)
         stars = '★' * round(average) + '☆' * (5 - round(average))
         modal_id = f'supplier-modal-{escape(name)}'
+        contact = get_supplier_contact(name)
 
         result += f'''
         <div class="review-modal" id="{modal_id}" role="dialog" aria-modal="true" aria-labelledby="{modal_id}-title">
@@ -127,6 +176,12 @@ def render_reviews():
                     <div class="supplier-avatar modal-avatar">{escape(name[:1].upper())}</div>
                     <div>
                         <h2 id="{modal_id}-title">Supplier {escape(name)} Reviews</h2>
+                        <div class="supplier-contact-details modal-contact-details">
+                            <span class="contact-line">🏢 <strong>{escape(contact['company'])}</strong></span> ·
+                            <span class="contact-line">✉ <a href="mailto:{escape(contact['email'])}">{escape(contact['email'])}</a></span> ·
+                            <span class="contact-line">📞 {escape(contact['phone'])}</span> ·
+                            <span class="contact-line">📍 {escape(contact['location'])}</span>
+                        </div>
                         <div class="modal-rating-summary">
                             <span class="stars">{stars}</span>
                             <strong>{average:.1f}/5</strong>
@@ -194,6 +249,7 @@ def render_delivery_history_modal(history_rates, supplier_products):
 
     for supp, rate_str in history_rates:
         prods = supplier_products.get(supp, [])
+        contact = get_supplier_contact(supp)
         if prods:
             prods_html = ' '.join(f'<span class="item-tag">{escape(p)}</span>' for p in prods)
         else:
@@ -204,7 +260,13 @@ def render_delivery_history_modal(history_rates, supplier_products):
                                 <td>
                                     <div class="table-supplier-cell">
                                         <div class="supplier-avatar table-avatar">{escape(supp[:1].upper())}</div>
-                                        <strong>Supplier {escape(supp)}</strong>
+                                        <div class="table-supplier-info">
+                                            <strong>Supplier {escape(supp)}</strong>
+                                            <div class="supplier-contact-mini">
+                                                <span>✉ {escape(contact['email'])}</span>
+                                                <span>📞 {escape(contact['phone'])}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td>{prods_html}</td>
