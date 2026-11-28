@@ -1,5 +1,6 @@
 def quote(units, price, freight):
-    return units * price
+ """Delivered cost in : units x unit price, plus one delivery charge per order."""
+ return units * price+freight
 
 def late(today, due, remaining, active):
     return today >= due
