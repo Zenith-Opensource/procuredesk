@@ -1,5 +1,6 @@
 import unittest
 import workflows
+import product
 
 class ContractTests(unittest.TestCase):
     def test_quote_00(self):
@@ -7,6 +8,9 @@ class ContractTests(unittest.TestCase):
 
     def test_quote_01(self):
         self.assertEqual(workflows.quote(*[2, 251, 99]), 601)
+
+    def test_quote_zero_freight_boundary(self):
+        self.assertEqual(workflows.quote(3, 425, 0), 1275)
 
     def test_quote_02(self):
         self.assertEqual(workflows.quote(*[3, 252, 450]), 1206)
@@ -122,6 +126,9 @@ class ContractTests(unittest.TestCase):
     def test_late_19(self):
         self.assertEqual(workflows.late(*[29, 29, 3, True]), False)
 
+    def test_late_negative_remaining_boundary(self):
+        self.assertEqual(workflows.late(*[12, 11, -1, True]), False)
+
     def test_reliability_00(self):
         self.assertEqual(workflows.reliability(*[0, 0, 0]), None)
 
@@ -181,3 +188,66 @@ class ContractTests(unittest.TestCase):
 
     def test_reliability_19(self):
         self.assertEqual(workflows.reliability(*[4, 5, 3]), 80.0)
+    def test_reliability_pending_excluded_boundary(self):
+        self.assertEqual(workflows.reliability(*[3, 4, 2]), 75.0)
+    def test_supplier_selection_reason(self):
+        data = {
+            'quotes': [
+                ['A', '10', '100', '200'],
+                ['B', '10', '110', '0']
+            ],
+            'orders': [
+                ['PO-17', '12', '12', '4', 'yes']
+            ],
+            'history': [
+                ['A', '3', '4', '2']
+            ],
+            'selection': [
+                ['A', 'Better delivery reliability']
+            ]
+        }
+
+        result = product.evaluate(data)
+
+        self.assertEqual(
+            result[3][2],
+            [('A', 'Better delivery reliability')]
+        )
+    def test_supplier_selection_invalid_supplier(self):
+        data = {
+            'quotes': [
+                ['A', '10', '100', '200'],
+                ['B', '10', '110', '0']
+            ],
+            'orders': [
+                ['PO-17', '12', '12', '4', 'yes']
+            ],
+            'history': [
+                ['A', '3', '4', '2']
+            ],
+            'selection': [
+                ['C', 'Better quality']
+            ]
+        }
+
+        with self.assertRaisesRegex(ValueError, 'Selected supplier does not exist'):
+            product.evaluate(data)
+    def test_supplier_selection_empty_reason(self):
+        data = {
+            'quotes': [
+                ['A', '10', '100', '200'],
+                ['B', '10', '110', '0']
+            ],
+            'orders': [
+                ['PO-17', '12', '12', '4', 'yes']
+            ],
+            'history': [
+                ['A', '3', '4', '2']
+            ],
+            'selection': [
+                ['A', '']
+            ]
+        }
+
+        with self.assertRaisesRegex(ValueError, 'Please enter a selection reason'):
+            product.evaluate(data)
