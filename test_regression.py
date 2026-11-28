@@ -1,6 +1,7 @@
-"""Regression tests added while fixing the three assigned issues."""
+"""Regression tests added while fixing the three assigned issues and the feature."""
 import unittest
 
+from recommend import compare_cost_and_record
 from workflows import late, quote, reliability
 
 
@@ -53,4 +54,41 @@ class ReliabilityRegressionTests(unittest.TestCase):
     def test_rate_is_rounded_to_one_decimal(self):
         self.assertEqual(reliability(1, 3, 0), 33.3)
 
-    def test_every_completed_order_on_time_is_a_full_ra
+    def test_every_completed_order_on_time_is_a_full_rate(self):
+        self.assertEqual(reliability(5, 5, 7), 100.0)
+
+
+class CostOfReliabilityTests(unittest.TestCase):
+    """Feature: show what choosing the cheapest quote costs in delivery record."""
+
+    def test_cheapest_quote_without_a_record_is_flagged(self):
+        # The supplied example: B is cheaper but has never completed an order.
+        rows = compare_cost_and_record([("A", 1200), ("B", 1100)],
+                                       {"A": 75.0, "B": None})
+        self.assertEqual([row[0] for row in rows], ["B", "A"])
+        self.assertEqual(rows[0][4], "Lowest cost, but no completed orders yet")
+        self.assertEqual(rows[1][2], 100)
+
+    def test_cheapest_quote_with_the_best_record_needs_no_warning(self):
+        rows = compare_cost_and_record([("A", 1200), ("B", 1100)],
+                                       {"A": 40.0, "B": 90.0})
+        self.assertEqual(rows[0][4], "Lowest cost and the best delivery record")
+
+    def test_cheapest_quote_names_the_more_reliable_supplier(self):
+        rows = compare_cost_and_record([("A", 1200), ("B", 1100)],
+                                       {"A": 90.0, "B": 40.0})
+        self.assertEqual(rows[0][4], "Lowest cost, but A delivers on time more often")
+
+    def test_equal_totals_are_not_reported_as_costing_more(self):
+        # Boundary: a zero price gap must not read as "Costs 0 paise more".
+        rows = compare_cost_and_record([("A", 1100), ("B", 1100)],
+                                       {"A": 90.0, "B": 50.0})
+        self.assertEqual(rows[1][4], "Same cost at 50.0% on time")
+
+    def test_no_quotes_returns_no_rows(self):
+        # Boundary: an empty quote list must not raise.
+        self.assertEqual(compare_cost_and_record([], {}), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

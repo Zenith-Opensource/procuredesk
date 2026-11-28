@@ -150,6 +150,49 @@ Verified in the browser: A now reads 75.0% and B reads "No completed orders".
 Changing B's history row to B,2,2,3 makes B read 100.0%, which confirms the
 rate is computed from completed orders alone.
 
+### Original feature - Cost of reliability
+
+Commit: "Add a cost-of-reliability table comparing quote price against delivery record"
+Files: recommend.py (new), product.py, app.py, style.css
+
+User need: the student guide describes a buyer whose cost and delivery history
+point in different directions. The supplied example is exactly that case - B is
+100 paise cheaper than A but has never completed an order, while A has a 75.0%
+on-time record. The first three tables each answer one question in isolation
+and leave the buyer to hold the trade-off in their head.
+
+What it does: a fourth table ranks the quotes by delivered cost and, for each
+one, shows the gap against the cheapest quote, that supplier's on-time share,
+and a plain sentence naming the trade-off.
+
+Design decision: the feature shows the trade-off rather than resolving it. It
+deliberately does not combine cost and reliability into a single score.
+
+Alternative considered and rejected: a weighted score per supplier. Any weight
+would be mine rather than the buyer's, and a single number would hide the
+judgement the buyer is being asked to make. A campus shop short of cash and one
+that cannot afford a late delivery would weight these differently.
+
+Alternative considered and rejected: a free-text box for the buyer to record
+why they chose a supplier, which the guide offers as one option. The app holds
+no state between form submissions, so the note would be lost on the next run,
+and it would record a decision rather than help make one.
+
+Known limitation: the best record is chosen by percentage alone, so a supplier
+with one on-time delivery out of one outranks one with seventy-five out of a
+hundred. The data carries no basis for a confidence threshold, and choosing one
+would be a business decision rather than mine. This is recorded in
+optimizations.md as the first improvement I would make.
+
+Structure: the logic lives in recommend.py as a pure function so the tests can
+import it directly, matching how workflows.py is separated from product.py.
+product.py now keeps a records dict of raw rates alongside the display strings,
+because the feature needs the numeric rate and the real None, not "75.0%" and
+"No completed orders" parsed back out of text.
+
+app.py change: each result section now carries a class derived from its title,
+so stylesheet rules can target one section. This is a general hook rather than
+a special case for the new table.
 
 ## Verification
 Environment: Windows, Python 3.14, standard library only.
@@ -164,6 +207,7 @@ Commands:
 | After Issue 1 | 303 | 156 |
 | After Issue 2 | 307 | 83 |
 | After Issue 3 | 311 | 0 |
+| After the feature | 316 | 0 |
 
 
 
@@ -186,3 +230,16 @@ Tests added - test_regression.py, QuoteRegressionTests:
   test_no_completed_orders_returns_none              the None path
   test_rate_is_rounded_to_one_decimal                rounding contract
   test_every_completed_order_on_time_is_a_full_rate  100 percent with pending present
+
+  CostOfReliabilityTests
+  test_cheapest_quote_without_a_record_is_flagged            the supplied example
+  test_cheapest_quote_with_the_best_record_needs_no_warning  cheapest is also best
+  test_cheapest_quote_names_the_more_reliable_supplier       names the trade-off
+  test_equal_totals_are_not_reported_as_costing_more         boundary, zero gap
+  test_no_quotes_returns_no_rows                             boundary, empty input
+
+Feature demonstrated in the browser on the supplied data: B at 1100 reads
+"Lowest cost, but no completed orders yet" and A at 1200 reads "Costs 100 paise
+more for the best record at 75.0%". Changing the history row B,0,0,3 to B,2,2,3
+turns B's line into "Lowest cost and the best delivery record", which shows the
+verdict is computed rather than fixed text.

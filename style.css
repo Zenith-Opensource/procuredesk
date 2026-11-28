@@ -18,3 +18,7 @@ table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+.cost-of-reliability {border-color:#07675d}
+.cost-of-reliability h2::after {content:" · new";color:#07675d;font-size:12px;letter-spacing:1px}
+.cost-of-reliability td:last-child {color:#07675d;font-weight:600}
+.cost-of-reliability tr:first-child td {background:#f2faf7}
