@@ -22,6 +22,11 @@
                     $fields
 
                     <label for="strategy">Purchasing strategy</label>
+                    <small>
+                        Supplier recommendations compare quoted costs and reliability.
+                        Use the purchase optimizer to account for stock availability,
+                        required quantity and budget.
+                    </small>
                     <small>Choose what matters most for your purchase.</small>
 
                     <select id="strategy" name="strategy">
@@ -29,6 +34,22 @@
                         <option value="reliability" $reliability_selected>Reliability-first</option>
                         <option value="balanced" $balanced_selected>Balanced</option>
                     </select>
+
+                    <details class="input-group" open>
+
+                        <summary>Purchase optimization settings</summary>
+
+                        <label for="quantity">Required quantity</label>
+                        <input type="number" id="quantity" name="quantity" min="1" max="500" value="$quantity" required>
+
+                        <label for="budget">Maximum budget (paise)</label>
+                        <input type="number" id="budget" name="budget" min="0" value="$budget" placeholder="Optional">
+
+                        <label for="min_reliability">Minimum reliability (%)</label>
+                        <input type="number" id="min_reliability" name="min_reliability" min="0" max="100"
+                            value="$min_reliability" placeholder="Optional">
+
+                    </details>
 
                     <button type="submit">Analyze procurement</button>
                 </form>

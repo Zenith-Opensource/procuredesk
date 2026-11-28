@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parent
 
 def render(values):
     strategy = values.get("strategy", "balanced")
+    quantity_value = values.get("quantity", "100")
+    budget_value = values.get("budget", "")
+    reliability_value = values.get("min_reliability", "")
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
@@ -32,7 +35,27 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets, strategy)
+        quantity = int(quantity_value)
+
+        budget = (
+            int(budget_value)
+            if budget_value.strip()
+            else None
+            )
+
+        min_reliability = (
+            int(reliability_value)
+            if reliability_value.strip()
+            else None
+        )
+
+        tables = evaluate(
+            datasets,
+            strategy,
+            quantity,
+            budget,
+            min_reliability
+        )
 
         quote_rows = tables[0][2]
         order_rows = tables[1][2]
@@ -72,12 +95,26 @@ def render(values):
             </div>
         '''
         for title, headers, rows in tables:
-            section_class = (
-                "recommendation-panel"
-                if title == "Smart Supplier Recommendation"
-                else ""
-            )
-            result += f'<section class="{section_class}"><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            if title == "Smart Supplier Recommendation":
+                section_class = "recommendation-panel"
+
+            elif title in (
+                "Multi-Supplier Purchase Optimizer",
+                "Optimized Supplier Allocation"
+            ):
+                section_class = "optimizer-panel"
+
+            else:
+                section_class = ""
+
+            result += (
+                f'<section class="{section_class}"><h2>'
+                +escape(title)
+                +'</h2><div class="scroll"><table><thead><tr>'+
+                ''.join('<th>'+escape(h)
+                +'</th>' for h in headers)+'</tr></thead><tbody>'
+                )
+                
             for row in rows:
                 result += '<tr>'
                 for heading, value in zip(headers, row):
@@ -114,7 +151,6 @@ def render(values):
                                     <span>{cell}</span>
                                 </div>
                             '''
-                        cell = f'<span class="badge badge-neutral">{cell}</span>'
 
                     result += f'<td>{cell}</td>'
                 result += '</tr>'
@@ -129,7 +165,10 @@ def render(values):
         result=result,
         cost_selected="selected" if strategy == "cost" else "",
         reliability_selected="selected" if strategy == "reliability" else "",
-        balanced_selected="selected" if strategy == "balanced" else ""
+        balanced_selected="selected" if strategy == "balanced" else "",
+        quantity=escape(quantity_value),
+        budget=escape(budget_value),
+        min_reliability=escape(reliability_value),
         )
 
 class Handler(BaseHTTPRequestHandler):

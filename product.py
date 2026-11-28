@@ -1,3 +1,4 @@
+from optimizer import plan_purchase
 from recommendation import recommend_supplier, balanced_score
 from workflows import quote, late, reliability
 from inputs import parse, whole, yesno
@@ -6,9 +7,11 @@ PROMPT='Choose a supplier for the campus shop, then check which deliveries need 
 FIELDS=[
  ('quotes','Supplier quotes','Supplier, units requested, price per unit (paise), delivery per order (paise)','A,10,100,200\nB,10,110,0'),
  ('orders','Purchase orders','Order, today (day number), due day, units still due, active (yes/no)','PO-17,12,12,4,yes\nPO-18,12,11,4,yes'),
- ('history','Delivery history','Supplier, on-time deliveries, completed deliveries, pending orders','A,3,4,2\nB,0,0,3')]
+ ('history','Delivery history','Supplier, on-time deliveries, completed deliveries, pending orders','A,3,4,2\nB,0,0,3'),
+ ('stock','Supplier stock availability','Supplier name, available quantity','A,60\nB,100'),]
+ 
 
-def evaluate(data, strategy="balanced"):
+def evaluate(data,strategy="balanced",quantity=100,budget=None,min_reliability=None):
     quotes = parse(data['quotes'], [str, whole, whole, whole], 'Supplier quotes')
     orders = parse(data['orders'], [str, whole, whole, whole, yesno], 'Purchase orders')
     history = parse(data['history'], [str, whole, whole, whole], 'Delivery history')
@@ -118,6 +121,103 @@ def evaluate(data, strategy="balanced"):
                 ("Balanced score", f"{score:.1f}/100")
             )
 
+        stock_rows = parse(
+        data.get('stock', []),
+        [str, whole],
+        'Supplier stock availability'
+    )
+
+    stock_map = {}
+
+    for name, stock in stock_rows:
+        if name in stock_map:
+            raise ValueError("Duplicate supplier stock entry")
+
+        stock_map[name] = stock
+
+    optimizer_suppliers = []
+    seen_suppliers = set()
+
+    for name, qty, price, delivery, total in ranking:
+
+        if name not in stock_map:
+            continue
+
+        if name in seen_suppliers:
+            raise ValueError("Duplicate supplier quotation")
+
+        seen_suppliers.add(name)
+
+        optimizer_suppliers.append({
+            "name": name,
+            "price": price,
+            "freight": delivery,
+            "stock": stock_map[name],
+            "reliability": supplier_rates.get(name)
+        })
+
+    plan = plan_purchase(
+        optimizer_suppliers,
+        quantity,
+        budget,
+        min_reliability
+    )
+
+    allocation_rows = []
+    optimization_summary = []
+
+    if plan["status"] == "unavailable":
+        optimization_summary.append(
+            ("Status", "Unavailable")
+        )
+
+        optimization_summary.append(
+            ("Reason", plan["reason"])
+        )
+
+    else:
+        for allocation in plan["allocations"]:
+            allocation_rows.append((
+                allocation["supplier"],
+                allocation["units"],
+                f'₹{allocation["cost"] / 100:,.2f}'
+            ))
+
+        optimization_summary.append(
+            ("Required quantity", plan["quantity"])
+        )
+
+        optimization_summary.append(
+            ("Optimized cost", f'₹{plan["total_cost"] / 100:,.2f}')
+        )
+
+        if plan["savings"] is not None:
+            optimization_summary.append(
+            ("Best single-supplier cost",
+            f'₹{plan["single_supplier_cost"] / 100:,.2f}')
+            )
+            optimization_summary.append(
+                ("Savings", f'₹{plan["savings"] / 100:,.2f}')
+            )
+        else:
+            optimization_summary.append(
+                ("Savings", "No feasible single-supplier comparison")
+            )
+
+        if plan["status"] == "over_budget":
+            optimization_summary.append(
+                ("Status", "Over budget")
+            )
+
+            optimization_summary.append(
+                ("Additional budget needed",
+                 f'₹{plan["budget_shortfall"] / 100:,.2f}')
+            )
+        else:
+            optimization_summary.append(
+                ("Status", "Purchase plan available")
+            )
+
     return [
         (
             'Quote ranking (lowest total first)',
@@ -140,5 +240,15 @@ def evaluate(data, strategy="balanced"):
         'Smart Supplier Recommendation',
         ['Metric', 'Result'],
         recommendation_rows
+        ),
+        (
+        'Multi-Supplier Purchase Optimizer',
+        ['Metric', 'Result'],
+        optimization_summary
+        ),
+        (
+        'Optimized Supplier Allocation',
+        ['Supplier', 'Allocated units', 'Delivered cost'],
+        allocation_rows
         )
-    ]
+        ]

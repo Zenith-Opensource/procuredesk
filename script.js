@@ -18,7 +18,14 @@ const configurations = {
         types: ["text", "number", "number", "number"],
         defaults: ["", "0", "0", "0"],
         button: "+ Add delivery history"
-    }
+    },
+
+    stock: {
+    columns: ["Supplier", "Available stock"],
+    types: ["text", "number"],
+    defaults: ["", "0"],
+    button: "+ Add supplier stock"
+    },
 };
 
 

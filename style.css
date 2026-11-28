@@ -406,3 +406,40 @@ tbody tr:hover {
 .input-group summary:hover {
     color: var(--primary);
 }
+
+.input-group > input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--text);
+    font: 14px system-ui, sans-serif;
+}
+
+.input-group > input:focus {
+    outline: 2px solid #99f6e4;
+    border-color: var(--primary);
+}
+
+.optimizer-panel {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-top: 4px solid #2563eb;
+}
+
+.optimizer-panel h2 {
+    color: #1e40af;
+}
+
+.optimizer-panel th {
+    background: #dbeafe;
+}
+
+.optimizer-panel td:first-child {
+    font-weight: 600;
+}
+
+.optimizer-panel tbody tr:hover {
+    background: #e0edff;
+}
