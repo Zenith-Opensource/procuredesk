@@ -123,8 +123,6 @@ def render_reviews():
                         <span class="contact-line">📞 {escape(contact['phone'])}</span>
                         <span class="contact-line">📍 {escape(contact['location'])}</span>
                     </div>
-                    <div class="supplier-rating"><span>★</span> {average:.1f}/5</div>
-                    <div class="supplier-review-count">{len(supplier_reviews)} {'reviews' if len(supplier_reviews) != 1 else 'review'}</div>
                 </div>
             </div>
 
