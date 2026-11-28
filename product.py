@@ -10,13 +10,25 @@ def evaluate(data):
     quotes=parse(data['quotes'],[str,whole,whole,whole],'Supplier quotes')
     orders=parse(data['orders'],[str,whole,whole,whole,yesno],'Purchase orders')
     history=parse(data['history'],[str,whole,whole,whole],'Delivery history')
-    ranking=sorted([(name,qty,price,delivery,quote(qty,price,delivery)) for name,qty,price,delivery in quotes],key=lambda r:r[-1])
+    ranking=[]
+    for name,qty,price,delivery in quotes:
+        total=quote(qty,price,delivery)
+        arithmetic=f'{qty:,} x {price:,} + {delivery:,} = {total:,} paise'
+        ranking.append((name,qty,price,delivery,total,arithmetic,''))
+    ranking.sort(key=lambda r:r[4])
+    if ranking:
+        ranking[0]=(*ranking[0][:6],'Preferred')
     rates=[]
     for name,on_time,completed,pending in history:
         if on_time>completed:
             raise ValueError('Delivery history: on-time count exceeds completed count')
         rate=reliability(on_time,completed,pending)
         rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
-    return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
-            ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
+    follow_up=[]
+    for name,today,due,left,active in orders:
+        overdue=late(today,due,left,active)
+        if overdue:
+            follow_up.append((name,left,'Yes','Call supplier'))
+    return [('Quote ranking (lowest delivered cost first)',['Supplier','Units','Unit price (paise)','Freight per order (paise)','Delivered total (paise)','Arithmetic','Preference'],ranking),
+            ('Overdue active orders',['Order','Units outstanding','Overdue?','Follow-up'],follow_up),
             ('Supplier reliability',['Supplier','On-time share'],rates)]
