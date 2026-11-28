@@ -11,7 +11,8 @@ h2 {font-size:19px;margin:0 0 12px;color:#125a55}
 label,small {display:block}
 label {font-weight:650;margin-top:10px}
 small {color:#405a62;margin:2px 0 5px}
-textarea {width:100%;resize:vertical;font:14px/1.4 monospace;border:1px solid #a5b6b8;border-radius:5px;padding:7px}
+textarea,select {width:100%;border:1px solid #a5b6b8;border-radius:5px;padding:7px}
+textarea {resize:vertical;font:14px/1.4 monospace}
 button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 18px;margin-top:10px;font:600 15px system-ui;cursor:pointer}
 .scroll {overflow:auto}
 table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}

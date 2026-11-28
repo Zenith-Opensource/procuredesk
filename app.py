@@ -6,12 +6,27 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import (TITLE, PROMPT, FIELDS, SORT_BY_OPTIONS,
+                     SORT_DIRECTION_OPTIONS, DEFAULT_SORT_BY,
+                     DEFAULT_SORT_DIRECTION, evaluate)
 
 ROOT = Path(__file__).resolve().parent
 
 def render(values):
-    inputs = []
+    def select_input(name, label, options, selected):
+        choices=''.join(
+            f'<option value="{escape(value)}"{" selected" if value==selected else ""}>'
+            f'{escape(option_label)}</option>'
+            for value,option_label in options
+        )
+        return f'<label for="{name}">{escape(label)}</label><select id="{name}" name="{name}">{choices}</select>'
+
+    inputs = [
+        select_input('sort_by','Quote ranking sort by',SORT_BY_OPTIONS,
+                     values.get('sort_by',DEFAULT_SORT_BY)),
+        select_input('sort_direction','Sort direction',SORT_DIRECTION_OPTIONS,
+                     values.get('sort_direction',DEFAULT_SORT_DIRECTION)),
+    ]
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
@@ -23,7 +38,11 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets)
+        tables = evaluate(
+            datasets,
+            sort_by=values.get('sort_by',DEFAULT_SORT_BY),
+            direction=values.get('sort_direction',DEFAULT_SORT_DIRECTION),
+        )
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'

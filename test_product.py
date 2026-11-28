@@ -29,3 +29,47 @@ class OrderFollowUpTests(unittest.TestCase):
             ('PO-COMPLETE', 'No', 'No follow-up required.'),
             ('PO-INACTIVE', 'No', 'No follow-up required.'),
         ])
+
+
+class QuoteRankingSortTests(unittest.TestCase):
+    def setUp(self):
+        self.data = {
+            'quotes': [
+                ['Supplier B', '2', '100', '10'],
+                ['Supplier A', '1', '100', '200'],
+                ['Supplier C', '3', '50', '5'],
+            ],
+            'orders': [['PO-1', '12', '12', '1', 'yes']],
+            'history': [['Supplier A', '0', '0', '0']],
+        }
+
+    def test_defaults_to_lowest_delivered_total(self):
+        ranking = evaluate(self.data)[0][2]
+        self.assertEqual([row[0] for row in ranking], [
+            'Supplier C', 'Supplier B', 'Supplier A',
+        ])
+
+    def test_can_sort_by_supplier_in_descending_order(self):
+        ranking = evaluate(self.data, sort_by='supplier', direction='descending')[0][2]
+        self.assertEqual([row[0] for row in ranking], [
+            'Supplier C', 'Supplier B', 'Supplier A',
+        ])
+
+    def test_rejects_unknown_sort_field(self):
+        with self.assertRaisesRegex(ValueError, 'valid sort field'):
+            evaluate(self.data, sort_by='unknown')
+
+    def test_rendered_form_reflects_selected_sort(self):
+        from app import render
+
+        page = render({
+            'quotes': 'Supplier B,2,100,10\nSupplier A,1,100,200\nSupplier C,3,50,5',
+            'orders': 'PO-1,12,12,1,yes',
+            'history': 'Supplier A,0,0,0',
+            'sort_by': 'unit_price',
+            'sort_direction': 'descending',
+        })
+        self.assertIn('<option value="unit_price" selected>Unit price</option>', page)
+        self.assertIn('<option value="descending" selected>Descending</option>', page)
+        results = page.split('<article aria-label="Results">', 1)[1]
+        self.assertLess(results.index('Supplier B'), results.index('Supplier C'))
