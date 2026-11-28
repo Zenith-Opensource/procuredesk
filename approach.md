@@ -224,6 +224,12 @@ Tests added - test_regression.py, QuoteRegressionTests:
   test_delivery_charge_is_included                 freight > 0 is added
   test_delivery_charge_is_added_once_not_per_unit  guards against units * (price + freight)
   test_zero_delivery_is_still_valid                control, free delivery still works
+  LateRegressionTests
+  test_due_day_itself_is_not_overdue                          boundary
+  test_day_after_due_is_overdue                               positive case
+  test_delivered_order_is_not_overdue_even_after_the_due_day  control
+  test_inactive_order_is_not_overdue_even_after_the_due_day   control
+  
  
  ReliabilityRegressionTests
   test_pending_orders_are_excluded_from_the_rate     pending must not dilute

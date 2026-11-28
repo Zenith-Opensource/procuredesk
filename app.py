@@ -70,4 +70,7 @@ if __name__=='__main__':
     port=parser.parse_args().port
     server=HTTPServer(('127.0.0.1',port),Handler)
     print(f'{TITLE} is running at http://127.0.0.1:{port}. Press Ctrl+C to stop.',flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print('\nProcureDesk stopped.')
