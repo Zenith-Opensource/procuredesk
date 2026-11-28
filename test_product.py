@@ -73,3 +73,15 @@ class QuoteRankingSortTests(unittest.TestCase):
         self.assertIn('<option value="descending" selected>Descending</option>', page)
         results = page.split('<article aria-label="Results">', 1)[1]
         self.assertLess(results.index('Supplier B'), results.index('Supplier C'))
+
+    def test_rendered_form_separates_quote_fields_and_supports_adding_rows(self):
+        from app import render
+
+        page = render({})
+
+        self.assertIn('data-record-list="quotes"', page)
+        self.assertIn('data-record-name="Quote"', page)
+        self.assertIn('aria-label="Units requested"', page)
+        self.assertIn('aria-label="Unit price (paise)"', page)
+        self.assertIn('data-add-record="quotes"', page)
+        self.assertIn('data-row-template="quotes"', page)
