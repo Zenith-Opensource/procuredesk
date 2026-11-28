@@ -9,8 +9,10 @@ from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+DECISIONS = ROOT / 'decisions.json'   # change 1
 
-def render(values):
+# def render(values):
+def render(values, save_path=None):   # change 2
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
@@ -23,7 +25,8 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets)
+        # tables = evaluate(datasets)
+        tables = evaluate(datasets, save_path)   # change 3
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
@@ -60,8 +63,8 @@ class Handler(BaseHTTPRequestHandler):
             values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
-
+        # self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        self.respond(render({key:v[0] for key,v in values.items()}, DECISIONS).encode(),'text/html; charset=utf-8')   # change 4
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
