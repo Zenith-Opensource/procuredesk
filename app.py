@@ -15,8 +15,16 @@ def render(values):
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
-        inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
-                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+        inputs.append(
+        f'<details class="input-group" open>'
+        f'<summary>{escape(label)}</summary>'
+        f'<small>{escape(hint)}</small>'
+        f'<textarea id="{key}" name="{key}" '
+        f'aria-label="{escape(label)}" '
+        f'rows="{min(6, max(2, example.count(chr(10)) + 1))}" '
+        f'required>{escape(value)}</textarea>'
+        f'</details>'
+        )
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
@@ -25,7 +33,44 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets, strategy)
-        result = ''
+
+        quote_rows = tables[0][2]
+        order_rows = tables[1][2]
+
+        cheapest_supplier = quote_rows[0][1] if quote_rows else "N/A"
+        lowest_cost = quote_rows[0][6] if quote_rows else 0
+
+        overdue_orders = 0
+        outstanding_units = 0
+
+        for row in order_rows:
+            if row[3] == "Yes":
+                overdue_orders += 1
+                outstanding_units += row[2]
+
+        result = f'''
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>Cheapest supplier</span>
+                    <strong>{escape(str(cheapest_supplier))}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Lowest delivered cost</span>
+                    <strong>₹{lowest_cost / 100:,.2f}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Overdue orders</span>
+                    <strong>{overdue_orders}</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span>Overdue outstanding units</span>
+                    <strong>{outstanding_units}</strong>
+                </div>
+            </div>
+        '''
         for title, headers, rows in tables:
             section_class = (
                 "recommendation-panel"
