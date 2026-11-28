@@ -1,6 +1,6 @@
 # AI Tool Use
 
-No AI tools used
+chatgpt : To update some md files
 
 State either “No AI tools used” or list the tools and the parts of the work they assisted with.
 
