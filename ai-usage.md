@@ -1,5 +1,9 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+AI tools used: GitHub Copilot AI assistant using Copilot SDK in VS Code.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+The assistant helped inspect the repository, run the baseline, identify incorrect workflow formulas, implement focused fixes, add regression coverage, redesign the server-rendered browser dashboard, and complete documentation.
+
+AI suggestions were reviewed and manually verified by running the supplied and added test suites and launching the app locally. The implementation preserves the existing Python standard-library architecture. `evaluate` remains compatible with the original table contract, while `evaluate_dashboard` provides UI data.
+
+No private credentials or secrets were used or disclosed. Generated changes were tested with the unittest suite and HTTP requests.

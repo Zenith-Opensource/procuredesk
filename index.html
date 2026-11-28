@@ -1,5 +1,41 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>$title | Procurement Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-mark">PD</div>
+    <nav aria-label="Dashboard navigation">
+      <a class="active" href="/">Dashboard</a>
+      <a href="#quotes">Quotes</a>
+      <a href="#orders">Orders</a>
+      <a href="#reliability">Reliability</a>
+    </nav>
+  </aside>
+  <main>
+    <header>
+      <div><p class="eyebrow light">PROCUREMENT WORKSPACE</p><h1>$title</h1><p>$prompt</p></div>
+      <span class="live"><i></i> Live workspace</span>
+    </header>
+    <div class="workspace">
+      <section class="input-panel"><div class="section-heading"><div><p class="eyebrow">Data entry</p><h2>Procurement Inputs</h2></div></div>
+        <form method="post" action="/">$fields<button type="submit">Update dashboard</button></form>
+      </section>
+      <article class="results" aria-label="Results">
+        <div class="urgency-legend" aria-label="Urgency levels">
+          <strong>Urgency:</strong>
+          <span class="urgency-on-track">On track (0 days)</span>
+          <span class="urgency-low">Low (1-3 days)</span>
+          <span class="urgency-medium">Medium (4-7 days)</span>
+          <span class="urgency-high">High (8+ days)</span>
+        </div>
+        $dashboard
+      </article>
+    </div>
+  </main>
+</body>
+</html>
