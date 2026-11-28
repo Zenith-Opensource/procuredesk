@@ -1,5 +1,5 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
 <body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
+<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit" name="action" value="evaluate">Run example</button><hr><h3>Why I Chose This Supplier</h3><label for="decision_supplier">Chosen supplier</label><small>Select a quoted supplier and record a short reason.</small><select id="decision_supplier" name="supplier">$supplier_options</select><label for="decision_reason">Reason</label><input id="decision_reason" name="reason" type="text" placeholder="e.g. Paid 100 paise extra for 95% on-time delivery" value="$decision_reason"><button type="submit" name="action" value="save_decision" class="secondary">Save decision</button></form></section>
 <article aria-label="Results">$result</article></div></main></body></html>
