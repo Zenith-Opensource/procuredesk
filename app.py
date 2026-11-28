@@ -29,6 +29,7 @@ def get_supplier_products():
 
 def render_reviews():
     reviews_file = ROOT / 'reviews.json'
+
     if not reviews_file.exists():
         return ''
 
@@ -165,87 +166,14 @@ def render_reviews():
 
     return result
 
-def render_delivery_history_modal(history_rows, supplier_products):
-    """Generates the dedicated Delivery History popup modal with rich fulfillment analytics."""
-    total_completed = 0
-    total_on_time = 0
-    total_pending = 0
-
-    detailed_rows = []
-    for row in history_rows:
-        try:
-            supp = str(row[0]).strip()
-            on_time = int(row[1])
-            completed = int(row[2])
-            pending = int(row[3])
-            
-            total_on_time += on_time
-            total_completed += completed
-            total_pending += pending
-
-            if completed == 0:
-                rate_str = "No completed"
-                rate_val = None
-                badge = '<span class="status-badge neutral">New Supplier</span>'
-            else:
-                rate_val = round(100.0 * on_time / completed, 1)
-                rate_str = f"{rate_val:.1f}%"
-                if rate_val >= 90:
-                    badge = '<span class="status-badge success">★ Top Performer</span>'
-                elif rate_val >= 70:
-                    badge = '<span class="status-badge good">Good</span>'
-                else:
-                    badge = '<span class="status-badge warning">Needs Attention</span>'
-
-            prods = supplier_products.get(supp, [])
-            if prods:
-                prods_html = ' '.join(f'<span class="item-tag">{escape(p)}</span>' for p in prods)
-            else:
-                prods_html = '<span class="item-none">No previous purchases</span>'
-
-            detailed_rows.append({
-                'supp': supp,
-                'prods_html': prods_html,
-                'on_time': on_time,
-                'completed': completed,
-                'pending': pending,
-                'rate_str': rate_str,
-                'rate_val': rate_val,
-                'badge': badge
-            })
-        except Exception:
-            continue
-
-    overall_rate = f"{(100.0 * total_on_time / max(1, total_completed)):.1f}%" if total_completed > 0 else "N/A"
-
-    result = f'''
+def render_delivery_history_modal(history_rates, supplier_products):
+    """Generates the dedicated Delivery History popup modal matching the user's design."""
+    result = '''
     <div class="review-modal" id="delivery-history-modal" role="dialog" aria-modal="true" aria-labelledby="delivery-modal-title">
         <div class="review-modal-content modal-large">
             <button type="button" class="modal-close" aria-label="Close">&times;</button>
             <div class="modal-header">
-                <div>
-                    <h2 id="delivery-modal-title">🚚 Delivery History & Supplier Reliability</h2>
-                    <p class="modal-subtitle">Comprehensive past fulfillment records, on-time delivery rates, and purchased items</p>
-                </div>
-            </div>
-
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-value">{len(detailed_rows)}</div>
-                    <div class="kpi-label">Suppliers Tracked</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-value">{total_completed}</div>
-                    <div class="kpi-label">Completed Deliveries</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-value">{overall_rate}</div>
-                    <div class="kpi-label">Overall On-Time Rate</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-value">{total_pending}</div>
-                    <div class="kpi-label">Pending Orders</div>
-                </div>
+                <h2 id="delivery-modal-title">🚚 Delivery History & Supplier Reliability</h2>
             </div>
 
             <div class="scroll">
@@ -254,35 +182,29 @@ def render_delivery_history_modal(history_rows, supplier_products):
                         <tr>
                             <th>Supplier</th>
                             <th>Items bought earlier</th>
-                            <th>Completed</th>
-                            <th>On-Time</th>
-                            <th>Pending</th>
-                            <th>On-Time Share</th>
-                            <th>Status</th>
+                            <th>On-time share</th>
                         </tr>
                     </thead>
                     <tbody>
     '''
 
-    for r in detailed_rows:
+    for supp, rate_str in history_rates:
+        prods = supplier_products.get(supp, [])
+        if prods:
+            prods_html = ' '.join(f'<span class="item-tag">{escape(p)}</span>' for p in prods)
+        else:
+            prods_html = '<span class="item-none">No previous purchases</span>'
+
         result += f'''
                         <tr>
                             <td>
                                 <div class="table-supplier-cell">
-                                    <div class="supplier-avatar table-avatar">{escape(r['supp'][:1].upper())}</div>
-                                    <strong>Supplier {escape(r['supp'])}</strong>
+                                    <div class="supplier-avatar table-avatar">{escape(supp[:1].upper())}</div>
+                                    <strong>Supplier {escape(supp)}</strong>
                                 </div>
                             </td>
-                            <td>{r['prods_html']}</td>
-                            <td><strong>{r['completed']}</strong></td>
-                            <td>{r['on_time']}</td>
-                            <td>{r['pending']}</td>
-                            <td>
-                                <div class="rate-indicator">
-                                    <span class="rate-text">{r['rate_str']}</span>
-                                </div>
-                            </td>
-                            <td>{r['badge']}</td>
+                            <td>{prods_html}</td>
+                            <td><strong>{escape(rate_str)}</strong></td>
                         </tr>
         '''
 
@@ -312,8 +234,14 @@ def render(values):
         
         supplier_products = get_supplier_products()
 
-        # Main Screen: Displays only primary Quote ranking and Order follow-up tables,
-        # plus quick popup launch cards (Delivery History and Supplier Ratings are popups).
+        # Find delivery reliability rows
+        history_rates = []
+        for title, headers, rows in tables:
+            if 'reliability' in title.lower() or 'delivery' in title.lower():
+                history_rates = rows
+
+        # Main Screen: Displays ONLY primary Quote ranking and Order follow-up tables.
+        # Delivery History and Supplier Ratings are NOT shown on main screen (they are popups).
         result = '<section class="procurement-main-card">'
         result += '''
         <div class="main-card-header">
@@ -324,7 +252,7 @@ def render(values):
 
         # Render Quote ranking and Order follow-up on the main screen
         for title, headers, rows in tables:
-            # Skip delivery reliability from main screen (rendered inside the popup modal)
+            # Skip delivery reliability from main screen (it pops open in modal)
             if 'reliability' in title.lower() or 'delivery' in title.lower():
                 continue
 
@@ -351,22 +279,22 @@ def render(values):
         # Quick action popup launch banner on the main screen
         result += '''
         <div class="quick-popup-banner">
-            <div class="popup-action-card" data-modal="delivery-history-modal">
+            <div class="popup-action-card">
                 <div class="action-icon">🚚</div>
                 <div class="action-info">
                     <h4>Delivery History</h4>
                     <p>Fulfillment records, on-time rates & past items</p>
                 </div>
-                <button type="button" class="action-btn" data-modal="delivery-history-modal">Open Details →</button>
+                <button type="button" class="action-btn" data-modal="delivery-history-modal">Open Delivery History →</button>
             </div>
 
-            <div class="popup-action-card" data-modal="supplier-ratings-modal">
+            <div class="popup-action-card">
                 <div class="action-icon">★</div>
                 <div class="action-info">
                     <h4>Supplier Ratings</h4>
-                    <p>Compare ratings & reviews for all 5 suppliers</p>
+                    <p>Compare ratings & reviews for all suppliers</p>
                 </div>
-                <button type="button" class="action-btn highlight" data-modal="supplier-ratings-modal">View Ratings →</button>
+                <button type="button" class="action-btn highlight" data-modal="supplier-ratings-modal">Open Supplier Ratings →</button>
             </div>
         </div>
         '''
@@ -374,7 +302,7 @@ def render(values):
         result += '</section>'
 
         # Add the Delivery History popup modal
-        result += render_delivery_history_modal(datasets.get('history', []), supplier_products)
+        result += render_delivery_history_modal(history_rates, supplier_products)
 
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'

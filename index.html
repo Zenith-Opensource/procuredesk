@@ -48,45 +48,48 @@
         </div>
 
         <script>
-        // Open any modal when tapping elements with data-modal
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            
+            document.querySelectorAll('.review-modal.active').forEach(m => {
+                if (m !== modal) m.classList.remove('active');
+            });
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modal) {
+            if (!modal) return;
+            modal.classList.remove('active');
+            if (!document.querySelector('.review-modal.active')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Global click delegator
         document.addEventListener('click', event => {
             const trigger = event.target.closest('[data-modal]');
             if (trigger) {
-                const modalId = trigger.dataset.modal;
-                const modal = document.getElementById(modalId);
-                if (modal) {
-                    // Close other open modals
-                    document.querySelectorAll('.review-modal.active').forEach(m => {
-                        if (m !== modal && !m.contains(modal)) {
-                            m.classList.remove('active');
-                        }
-                    });
-                    modal.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                }
+                event.preventDefault();
+                event.stopPropagation();
+                openModal(trigger.dataset.modal);
+                return;
             }
-        });
 
-        // Close modal handlers (close button and overlay click)
-        document.querySelectorAll('.review-modal').forEach(modal => {
-            const closeBtn = modal.querySelector('.modal-close');
+            const closeBtn = event.target.closest('.modal-close');
             if (closeBtn) {
-                closeBtn.addEventListener('click', () => {
-                    modal.classList.remove('active');
-                    if (!document.querySelector('.review-modal.active')) {
-                        document.body.style.overflow = '';
-                    }
-                });
+                event.preventDefault();
+                event.stopPropagation();
+                closeModal(closeBtn.closest('.review-modal'));
+                return;
             }
 
-            modal.addEventListener('click', event => {
-                if (event.target === modal) {
-                    modal.classList.remove('active');
-                    if (!document.querySelector('.review-modal.active')) {
-                        document.body.style.overflow = '';
-                    }
-                }
-            });
+            if (event.target.classList.contains('review-modal')) {
+                closeModal(event.target);
+                return;
+            }
         });
 
         // Close on Escape key
@@ -94,31 +97,25 @@
             if (event.key === 'Escape') {
                 const activeModals = document.querySelectorAll('.review-modal.active');
                 if (activeModals.length > 0) {
-                    activeModals.forEach(modal => modal.classList.remove('active'));
-                    document.body.style.overflow = '';
+                    activeModals.forEach(closeModal);
                 }
             }
         });
 
-        // Handle URL hash on page load
+        // Direct URL hash opening
         function checkHash() {
             const hash = window.location.hash;
             if (!hash) return;
 
             let targetId = null;
             if (hash.startsWith('#reviews-')) {
-                const supp = hash.replace('#reviews-', '');
-                targetId = 'supplier-modal-' + supp;
+                targetId = 'supplier-modal-' + hash.replace('#reviews-', '');
             } else if (hash.startsWith('#')) {
                 targetId = hash.substring(1);
             }
 
             if (targetId) {
-                const targetModal = document.getElementById(targetId);
-                if (targetModal && targetModal.classList.contains('review-modal')) {
-                    targetModal.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                }
+                openModal(targetId);
             }
         }
 
