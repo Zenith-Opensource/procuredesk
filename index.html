@@ -28,16 +28,16 @@
                 </section>
 
                 <section class="sidebar-card sidebar-nav-card">
-                    <h2>Supplier Ratings</h2>
-                    <p class="sidebar-subtext">Quickly compare supplier ratings or read verified feedback under Delivery History.</p>
-                    <nav class="sidebar-navigation">
-                        <a href="#delivery-history-section" class="sidebar-nav-link">
-                            🚚 Delivery History
-                        </a>
-                        <a href="#supplier-ratings" class="sidebar-nav-link highlight">
-                            ★ Supplier Ratings
-                        </a>
-                    </nav>
+                    <h2>Analytics & Feedback</h2>
+                    <p class="sidebar-subtext">Tap below to open interactive popups with full fulfillment history and 5-supplier reviews.</p>
+                    <div class="sidebar-navigation">
+                        <button type="button" class="sidebar-nav-btn" data-modal="delivery-history-modal">
+                            <span class="btn-icon">🚚</span> Delivery History
+                        </button>
+                        <button type="button" class="sidebar-nav-btn highlight" data-modal="supplier-ratings-modal">
+                            <span class="btn-icon">★</span> Supplier Ratings
+                        </button>
+                    </div>
                 </section>
             </aside>
 
@@ -48,60 +48,77 @@
         </div>
 
         <script>
-        // Supplier review modal logic
-        document.querySelectorAll('.supplier-view-button').forEach(button => {
-            button.addEventListener('click', () => {
-                const modalId = button.dataset.modal;
+        // Open any modal when tapping elements with data-modal
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('[data-modal]');
+            if (trigger) {
+                const modalId = trigger.dataset.modal;
                 const modal = document.getElementById(modalId);
                 if (modal) {
+                    // Close other open modals
+                    document.querySelectorAll('.review-modal.active').forEach(m => {
+                        if (m !== modal && !m.contains(modal)) {
+                            m.classList.remove('active');
+                        }
+                    });
                     modal.classList.add('active');
                     document.body.style.overflow = 'hidden';
                 }
-            });
+            }
         });
 
+        // Close modal handlers (close button and overlay click)
         document.querySelectorAll('.review-modal').forEach(modal => {
             const closeBtn = modal.querySelector('.modal-close');
             if (closeBtn) {
                 closeBtn.addEventListener('click', () => {
                     modal.classList.remove('active');
-                    document.body.style.overflow = '';
+                    if (!document.querySelector('.review-modal.active')) {
+                        document.body.style.overflow = '';
+                    }
                 });
             }
 
             modal.addEventListener('click', event => {
                 if (event.target === modal) {
                     modal.classList.remove('active');
-                    document.body.style.overflow = '';
+                    if (!document.querySelector('.review-modal.active')) {
+                        document.body.style.overflow = '';
+                    }
                 }
             });
         });
 
+        // Close on Escape key
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
-                document.querySelectorAll('.review-modal.active').forEach(modal => {
-                    modal.classList.remove('active');
-                });
-                document.body.style.overflow = '';
+                const activeModals = document.querySelectorAll('.review-modal.active');
+                if (activeModals.length > 0) {
+                    activeModals.forEach(modal => modal.classList.remove('active'));
+                    document.body.style.overflow = '';
+                }
             }
         });
 
-        // Open modal on direct URL hash like #reviews-B or #supplier-modal-B
+        // Handle URL hash on page load
         function checkHash() {
             const hash = window.location.hash;
             if (!hash) return;
 
-            let targetModal = null;
+            let targetId = null;
             if (hash.startsWith('#reviews-')) {
-                const supplierName = hash.replace('#reviews-', '');
-                targetModal = document.getElementById('supplier-modal-' + supplierName);
-            } else if (hash.startsWith('#supplier-modal-')) {
-                targetModal = document.getElementById(hash.substring(1));
+                const supp = hash.replace('#reviews-', '');
+                targetId = 'supplier-modal-' + supp;
+            } else if (hash.startsWith('#')) {
+                targetId = hash.substring(1);
             }
 
-            if (targetModal) {
-                targetModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            if (targetId) {
+                const targetModal = document.getElementById(targetId);
+                if (targetModal && targetModal.classList.contains('review-modal')) {
+                    targetModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
             }
         }
 
