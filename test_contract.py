@@ -181,3 +181,56 @@ class ContractTests(unittest.TestCase):
 
     def test_reliability_19(self):
         self.assertEqual(workflows.reliability(*[4, 5, 3]), 80.0)
+
+    # My regression test cases
+
+    # Regression test cases for quote()
+    def test_quote_regression_01(self):
+        self.assertEqual(workflows.quote(0, 250, 100), 100)
+
+    def test_quote_regression_02(self):
+        self.assertEqual(workflows.quote(1, 0, 50), 50)
+
+    def test_quote_regression_03(self):
+        self.assertEqual(workflows.quote(10, 100, 0), 1000)
+
+    def test_quote_regression_04(self):
+        self.assertEqual(workflows.quote(2, 100, 50), 250)
+
+    def test_quote_regression_05(self):
+        self.assertEqual(workflows.quote(0, 0, 0), 0)
+
+    # Regression test cases for late()
+    def test_late_regression_01(self):
+        self.assertEqual(workflows.late(10, 10, 5, True), False)
+
+    def test_late_regression_02(self):
+        self.assertEqual(workflows.late(11, 10, 0, True), 0)
+
+    def test_late_regression_03(self):
+        self.assertEqual(workflows.late(11, 10, 5, False), False)
+
+    def test_late_regression_04(self):
+        self.assertEqual(workflows.late(9, 10, 5, True), False)
+
+    def test_late_regression_05(self):
+        self.assertEqual(workflows.late(11, 10, 5, True), True)
+
+    # Regression test cases for reliability()
+    def test_reliability_regression_01(self):
+        self.assertEqual(workflows.reliability(0, 0, 5), None)
+
+    def test_reliability_regression_02(self):
+        self.assertEqual(workflows.reliability(5, 5, 0), 100.0)
+
+    def test_reliability_regression_03(self):
+        self.assertEqual(workflows.reliability(1, 3, 0), 33.3)
+
+    def test_reliability_regression_04(self):
+        self.assertEqual(workflows.reliability(2, 3, 1), 66.7)
+
+    def test_reliability_regression_05(self):
+        self.assertEqual(workflows.reliability(0, 4, 2), 0.0)
+
+    def test_reliability_regression_06(self):
+        self.assertEqual(workflows.reliability(7, 8, 3), 87.5)
