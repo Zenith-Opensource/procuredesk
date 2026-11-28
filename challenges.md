@@ -1,13 +1,17 @@
 # Challenges
+While working on this project, I faced some problems because I was not familiar with all the files and code.
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge 1: Understanding the code
+At first, I was confused about how the different files were connected. I did not understand where the calculations were happening.
+I opened app.py, product.py and workflows.py and checked their code. Slowly, I understood what each file was doing.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## Challenge 2: Error while testing
+When I was testing my new supplier selection feature, I got an error saying "wrong number of columns".
+At first, I did not understand why this error was coming. Then I checked inputs.py and understood that I was giving the input in the wrong format. I changed the input into separate rows and columns. After that, my test passed.
+
+## Challenge 3: Understanding test cases
+In the beginning, I was not very familiar with Python unit testing. I was confused about how assertEqual() works and how to run one particular test. I tried running individual tests and checked their outputs. This helped me understand how testing works.
 
 ## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+I also found some Python conditions difficult to understand, especially while fixing the overdue order and supplier reliability functions.
+I used small examples to understand the conditions and checked the results after making changes. Working on this project helped me understand Python functions, conditions and testing better.
