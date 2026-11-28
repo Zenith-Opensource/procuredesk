@@ -10,13 +10,17 @@ from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+
 def render_reviews():
     reviews_file = ROOT / 'reviews.json'
 
     if not reviews_file.exists():
         return ''
 
-    reviews = json.loads(reviews_file.read_text())
+    try:
+        reviews = json.loads(reviews_file.read_text(encoding='utf-8'))
+    except Exception:
+        return ''
 
     suppliers = {}
 
@@ -25,10 +29,10 @@ def render_reviews():
         suppliers.setdefault(name, []).append(review)
 
     result = '''
-    <section class="supplier-directory">
-        <h2>Supplier Reviews & Ratings</h2>
+    <section class="supplier-directory" id="supplier-ratings">
+        <h2>Supplier Ratings & Reviews</h2>
         <p class="supplier-subtitle">
-            Compare suppliers at a glance
+            Compare suppliers at a glance based on customer feedback
         </p>
         <div class="supplier-grid">
     '''
@@ -39,6 +43,7 @@ def render_reviews():
         ) / len(supplier_reviews)
 
         stars = '★' * round(average) + '☆' * (5 - round(average))
+        modal_id = f'supplier-modal-{escape(name)}'
 
         result += f'''
         <article class="supplier-card">
@@ -46,15 +51,18 @@ def render_reviews():
                 <div class="supplier-avatar">
                     {escape(name[:1].upper())}
                 </div>
+
                 <div>
                     <div class="supplier-name">
                         Supplier {escape(name)}
                     </div>
+
                     <div class="supplier-rating">
                         <span>★</span> {average:.1f}/5
                     </div>
+
                     <div class="supplier-review-count">
-                        {len(supplier_reviews)} reviews
+                        {len(supplier_reviews)} {'reviews' if len(supplier_reviews) != 1 else 'review'}
                     </div>
                 </div>
             </div>
@@ -68,6 +76,7 @@ def render_reviews():
                         {stars}
                     </div>
                 </div>
+
                 <div>
                     <div class="supplier-metric-label">
                         Total Reviews
@@ -82,57 +91,77 @@ def render_reviews():
                 Customer Feedback
             </span>
 
-            <a class="supplier-view-button"
-               href="#reviews-{escape(name)}">
-               View Reviews →
-            </a>
+            <button type="button"
+                    class="supplier-view-button"
+                    data-modal="{modal_id}">
+                Check Reviews →
+            </button>
         </article>
         '''
 
-    result += '</div></section>'
-
-    result += '''
-    <section class="supplier-reviews-list">
-        <h2>Customer Reviews</h2>
-    '''
-
-    for name, supplier_reviews in suppliers.items():
+        # Separate review popup for ONLY this supplier
         result += f'''
-        <div id="reviews-{escape(name)}">
-            <h3>Supplier {escape(name)}</h3>
+        <div class="review-modal" id="{modal_id}" role="dialog" aria-modal="true" aria-labelledby="{modal_id}-title">
+            <div class="review-modal-content">
+                <button type="button"
+                        class="modal-close"
+                        aria-label="Close">&times;</button>
+
+                <div class="modal-header">
+                    <div class="supplier-avatar modal-avatar">{escape(name[:1].upper())}</div>
+                    <div>
+                        <h2 id="{modal_id}-title">
+                            Supplier {escape(name)} Reviews
+                        </h2>
+                        <div class="modal-rating-summary">
+                            <span class="stars">{stars}</span>
+                            <strong>{average:.1f}/5</strong>
+                            <span class="review-count">({len(supplier_reviews)} {'reviews' if len(supplier_reviews) != 1 else 'review'})</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-reviews-list">
         '''
 
         for review in supplier_reviews:
-            stars = '★' * review['rating'] + '☆' * (5 - review['rating'])
+            rating = int(review.get('rating', 0))
+            review_stars = '★' * rating + '☆' * (5 - rating)
 
             result += f'''
-            <article class="supplier-review-card">
-                <div class="supplier-review-stars">
-                    {stars}
-                </div>
+                    <article class="supplier-review-card">
+                        <div class="supplier-review-header">
+                            <span class="supplier-review-stars">{review_stars}</span>
+                            <span class="supplier-review-date">{escape(str(review.get('date', '')))}</span>
+                        </div>
 
-                <p class="supplier-review-text">
-                    {escape(review['review'])}
-                </p>
+                        <p class="supplier-review-text">
+                            "{escape(str(review.get('review', '')))}"
+                        </p>
 
-                <div class="supplier-review-meta">
-                    {escape(review['product'])}
-                    · {escape(review['date'])}
-                </div>
+                        <div class="supplier-review-footer">
+                            <span class="supplier-review-product">📦 {escape(str(review.get('product', '')))}</span>
             '''
 
-            if review['verified']:
+            if review.get('verified'):
                 result += '''
-                <span class="supplier-badge">
-                    ✓ Verified Purchase
-                </span>
+                            <span class="supplier-badge verified-badge">
+                                ✓ Verified Purchase
+                            </span>
                 '''
 
-            result += '</article>'
+            result += '''
+                        </div>
+                    </article>
+            '''
 
-        result += '</div>'
+        result += '''
+                </div>
+            </div>
+        </div>
+        '''
 
-    result += '</section>'
+    result += '</div></section>'
 
     return result
 
@@ -152,14 +181,18 @@ def render(values):
         tables = evaluate(datasets)
         result = ''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            section_id = 'delivery-history-section' if 'reliability' in title.lower() or 'delivery' in title.lower() else ''
+            id_attr = f' id="{section_id}"' if section_id else ''
+            result += f'<section{id_attr}><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
+    
+    # Place rating supplier section under delivery history (Supplier reliability table)
     result += render_reviews()
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+    return Template((ROOT/'index.html').read_text(encoding='utf-8')).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):
@@ -172,8 +205,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/style.css':
             self.respond((ROOT/'style.css').read_bytes(),'text/css')
-        elif self.path=='/':
-            self.respond(render({}).encode(),'text/html; charset=utf-8')
+        elif self.path=='/' or self.path.startswith('/?'):
+            self.respond(render({}).encode('utf-8'),'text/html; charset=utf-8')
         else:
             self.send_error(404)
 
@@ -184,10 +217,10 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers.get('Content-Length','0'))
             if not 0 <= size <= 64000:
                 return self.send_error(413)
-            values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
+            values=parse_qs(self.rfile.read(size).decode('utf-8'),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        self.respond(render({key:v[0] for key,v in values.items()}).encode('utf-8'),'text/html; charset=utf-8')
 
 if __name__=='__main__':
     import argparse

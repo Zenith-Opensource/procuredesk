@@ -5,22 +5,82 @@ header {background:#123944;color:white;padding:22px 30px;border-radius:12px}
 h1 {font-size:38px;margin:0;letter-spacing:-1px}
 .school {font-size:12px;letter-spacing:2px;color:#a4e6d5;font-weight:700}
 header p {margin:2px 0 8px}
-.workspace {display:grid;grid-template-columns:minmax(260px,0.85fr) minmax(0,1.55fr);gap:16px;margin-top:16px;align-items:start}
+.workspace {display:grid;grid-template-columns:minmax(270px,0.85fr) minmax(0,1.55fr);gap:16px;margin-top:16px;align-items:start}
 section {background:white;border:1px solid #cbd7d9;border-radius:10px;margin:0 0 14px;padding:17px 20px}
 h2 {font-size:19px;margin:0 0 12px;color:#125a55}
 label,small {display:block}
 label {font-weight:650;margin-top:10px}
 small {color:#405a62;margin:2px 0 5px}
 textarea {width:100%;resize:vertical;font:14px/1.4 monospace;border:1px solid #a5b6b8;border-radius:5px;padding:7px}
-button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 18px;margin-top:10px;font:600 15px system-ui;cursor:pointer}
+button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 18px;margin-top:10px;font:600 15px system-ui;cursor:pointer;transition:background 0.2s}
+button:hover {background:#0a8276}
 .scroll {overflow:auto}
 table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
 
+/* Sidebar Restructuring */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
 
+.sidebar-card {
+    background: white;
+    border: 1px solid #cbd7d9;
+    border-radius: 10px;
+    padding: 17px 20px;
+    margin-bottom: 14px;
+}
 
+.sidebar-subtext {
+    font-size: 13px;
+    color: #557077;
+    margin: 0 0 12px;
+    line-height: 1.4;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f1f6f5;
+    color: #125a55;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 7px;
+    border: 1px solid #dbe6e4;
+    transition: all 0.2s ease;
+}
+
+.sidebar-nav-link:hover {
+    background: #e2f0ed;
+    border-color: #bad3ce;
+    transform: translateX(2px);
+}
+
+.sidebar-nav-link.highlight {
+    background: #eaf5f3;
+    color: #0b675e;
+    border-color: #bcded7;
+    font-weight: 700;
+}
+
+.sidebar-nav-link.highlight:hover {
+    background: #d9eee9;
+}
+
+/* Supplier Directory & Cards */
 .supplier-directory {
     background: white;
     border: 1px solid #cbd7d9;
@@ -31,18 +91,20 @@ th {background:#eaf3f1}
 
 .supplier-directory h2 {
     margin-bottom: 4px;
+    color: #125a55;
 }
 
 .supplier-subtitle {
     color: #60757b;
     font-size: 14px;
+    margin-top: 0;
     margin-bottom: 18px;
 }
 
 .supplier-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 .supplier-card {
@@ -50,11 +112,14 @@ th {background:#eaf3f1}
     border-radius: 10px;
     padding: 18px;
     background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     transition: box-shadow 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
 }
 
 .supplier-card:hover {
-    box-shadow: 0 5px 16px rgba(18, 57, 68, 0.08);
+    box-shadow: 0 6px 18px rgba(18, 57, 68, 0.1);
     transform: translateY(-2px);
 }
 
@@ -66,8 +131,8 @@ th {background:#eaf3f1}
 }
 
 .supplier-avatar {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #123944;
     color: white;
@@ -75,7 +140,7 @@ th {background:#eaf3f1}
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 18px;
+    font-size: 20px;
     flex-shrink: 0;
 }
 
@@ -88,7 +153,7 @@ th {background:#eaf3f1}
 .supplier-rating {
     color: #18323c;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .supplier-rating span {
@@ -105,77 +170,207 @@ th {background:#eaf3f1}
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding: 12px 0;
-    border-top: 1px solid #e5ebeb;
-    border-bottom: 1px solid #e5ebeb;
+    border-top: 1px solid #eef2f2;
+    border-bottom: 1px solid #eef2f2;
+    margin-bottom: 12px;
 }
 
 .supplier-metric-label {
     color: #60757b;
     font-size: 12px;
+    margin-bottom: 2px;
 }
 
 .supplier-metric-value {
     font-weight: 700;
     color: #18323c;
     font-size: 15px;
+    letter-spacing: 1px;
 }
 
 .supplier-badge {
     display: inline-block;
-    background: #e5f4ee;
-    color: #176b50;
+    align-self: flex-start;
+    background: #eaf5f2;
+    color: #126356;
     border-radius: 20px;
     padding: 4px 10px;
     font-size: 12px;
     font-weight: 700;
-    margin-top: 12px;
+    margin-bottom: 14px;
+}
+
+.verified-badge {
+    background: #e7f7ed;
+    color: #197a44;
 }
 
 .supplier-view-button {
-    display: inline-block;
+    margin-top: auto;
+    width: 100%;
     background: #123944;
     color: white;
+    border: 0;
     border-radius: 6px;
-    padding: 9px 14px;
-    text-decoration: none;
-    font-size: 13px;
+    padding: 10px 14px;
+    font-size: 14px;
     font-weight: 600;
-    margin-top: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s, transform 0.1s;
 }
 
 .supplier-view-button:hover {
-    background: #07675d;
+    background: #095951;
 }
 
-.supplier-reviews-list {
-    margin-top: 18px;
+.supplier-view-button:active {
+    transform: scale(0.98);
+}
+
+/* Review Popup Modal */
+.review-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(18, 57, 68, 0.6);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.review-modal.active {
+    display: flex;
+}
+
+.review-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 580px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border-radius: 14px;
+    position: relative;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    animation: modalPop 0.2s ease-out;
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: transparent;
+    color: #4f6b73;
+    font-size: 30px;
+    line-height: 1;
+    padding: 4px 10px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.modal-close:hover {
+    background: #eaf1f1;
+    color: #18323c;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e7eeee;
+    margin-bottom: 16px;
+}
+
+.modal-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+}
+
+.modal-header h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    color: #123944;
+}
+
+.modal-rating-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.modal-rating-summary .stars {
+    color: #e6a400;
+    letter-spacing: 1px;
+}
+
+.modal-rating-summary .review-count {
+    color: #60757b;
+}
+
+.modal-reviews-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
 }
 
 .supplier-review-card {
     background: #f8faf9;
-    border: 1px solid #dce4e4;
+    border: 1px solid #dce6e5;
     border-radius: 8px;
-    padding: 14px;
-    margin-top: 10px;
+    padding: 14px 16px;
+}
+
+.supplier-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
 }
 
 .supplier-review-stars {
     color: #e6a400;
     letter-spacing: 2px;
+    font-size: 16px;
+}
+
+.supplier-review-date {
+    color: #798d93;
+    font-size: 12px;
 }
 
 .supplier-review-text {
     color: #18323c;
-    margin: 8px 0;
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    font-style: italic;
 }
 
-.supplier-review-meta {
-    color: #60757b;
-    font-size: 12px;
+.supplier-review-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #557077;
 }
 
-@media(max-width:760px) {
-    .supplier-grid {
-        grid-template-columns: 1fr;
-    }
+.supplier-review-footer .supplier-badge {
+    margin-bottom: 0;
 }
