@@ -19,3 +19,13 @@ def yesno(value):
     if value.lower() not in ('yes','no'):
         raise ValueError('enter yes or no')
     return value.lower()=='yes'
+
+# addition from our side -------------------------------------------------
+
+def unique_names(records, label):
+    seen = []
+    for record in records:
+        name = record[0]
+        if name.lower() in seen:
+            raise ValueError(f'{label}: "{name}" appears more than once.')
+        seen.append(name.lower())
