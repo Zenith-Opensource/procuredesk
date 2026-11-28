@@ -126,14 +126,24 @@ def render_reviews():
                 </div>
             </div>
 
-            <div class="supplier-metrics">
-                <div>
-                    <div class="supplier-metric-label">Customer Rating</div>
-                    <div class="supplier-metric-value">{stars}</div>
+            <div class="supplier-metrics-box">
+                <div class="metric-block rating-block">
+                    <span class="metric-title">Customer Rating</span>
+                    <div class="metric-score-row">
+                        <span class="metric-stars">{stars}</span>
+                    </div>
+                    <div class="metric-score-badge">
+                        <span class="score-number">{average:.1f}</span>
+                        <span class="score-out-of">/5</span>
+                    </div>
                 </div>
-                <div>
-                    <div class="supplier-metric-label">Total Reviews</div>
-                    <div class="supplier-metric-value">{len(supplier_reviews)}</div>
+                <div class="metric-block reviews-block">
+                    <span class="metric-title">Total Reviews</span>
+                    <div class="metric-count-row">
+                        <span class="metric-count-icon">💬</span>
+                        <span class="metric-count">{len(supplier_reviews)}</span>
+                    </div>
+                    <span class="metric-count-label">Verified {'Reviews' if len(supplier_reviews) != 1 else 'Review'}</span>
                 </div>
             </div>
 
