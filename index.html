@@ -1,5 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section class="input-panel"><h2>Inputs</h2><form id="procuredesk-form" method="post" action="/">$fields<button type="submit" class="submit-button">Rank suppliers and review orders</button></form></section>
-<article aria-label="Results">$result</article></div></main><script src="/app.js" defer></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pd-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="/style.css"></head>
+<body><div class="app" id="top">
+<header class="topbar">
+<a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h2.7l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></span>$title</a>
+<label class="search"><span class="visually-hidden">Search results</span><input id="search" type="search" placeholder="Search suppliers or orders in the results..."></label>
+<div class="theme-switch" role="group" aria-label="Theme">
+<button type="button" data-theme-option="light">Light</button><button type="button" data-theme-option="dark">Dark</button><button type="button" data-theme-option="corporate">Corporate</button><button type="button" data-theme-option="gradient">Gradient</button>
+</div>
+</header>
+<main>
+<section class="banner"><p class="school">Zenith School of AI</p><h1>Welcome back!</h1><p>$prompt</p></section>
+<div class="kpis" aria-label="Summary">
+<div class="kpi"><span>Quotes received</span><strong id="kpi-quotes">-</strong></div>
+<div class="kpi"><span>Lowest delivered total</span><strong id="kpi-best">-</strong></div>
+<div class="kpi"><span>Orders to chase</span><strong id="kpi-overdue">-</strong></div>
+<div class="kpi"><span>Suppliers tracked</span><strong id="kpi-suppliers">-</strong></div>
+</div>
+<div class="insights"><section><h2>Delivered total by supplier</h2><div id="chart-totals" class="bars"></div></section><section><h2>Supplier reliability</h2><div id="chart-reliability" class="bars"></div></section></div>
+<div class="workspace" id="results-anchor"><section class="input-panel"><h2>Inputs</h2><form id="procuredesk-form" method="post" action="/">$fields<button type="submit" class="submit-button">Rank suppliers and review orders</button></form></section>
+<article aria-label="Results">$result</article></div></main></div>
+<script src="/app.js" defer></script></body></html>
