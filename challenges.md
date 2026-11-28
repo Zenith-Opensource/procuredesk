@@ -1,13 +1,93 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge 1: Understanding the initial test failures
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+When I first ran the test suite, 238 out of 300 tests failed.
+Initially, I was unsure whether there was a problem with my
+setup.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+After reading the student guide and ISSUES.md, I understood
+that these failures were intentional and were caused by three
+incorrect functions in workflows.py.
+
+I fixed each function separately and ran the tests after
+every change. This helped me identify which failures were
+resolved.
+
+Next time, I would read the issue descriptions and expected
+test results before starting development.
+
+## Challenge 2: Understanding overdue order conditions
+
+I was initially confused about why the overdue condition
+required > instead of >=.
+
+After checking an example where today and the due date were
+both 15, I understood that the supplier still had time to
+deliver on that day.
+
+I also understood that completed and inactive orders should
+not be considered overdue.
+
+Testing different combinations helped me understand why
+all three conditions were necessary.
+
+## Challenge 3: Regression test indentation
+
+After adding four regression tests for overdue orders,
+only one test was being executed.
+
+I found that the new test functions were outside the
+RegressionTests class because of incorrect indentation.
+
+After correcting the indentation, all five regression
+tests were discovered and executed successfully.
+
+Next time, I would check the number of discovered tests
+after adding new test cases.
+
+## Challenge 4: Handling recommendation edge cases
+
+While testing different purchasing strategies, I encountered
+an ERR_EMPTY_RESPONSE error in the browser.
+
+While reviewing the recommendation code, I found that the
+balanced score was being displayed outside its intended
+conditional block.
+
+I corrected the indentation so that the balanced score
+was only calculated and displayed for the balanced strategy.
+
+I also handled suppliers with no completed orders by
+returning an unavailable recommendation when necessary.
+
+This taught me the importance of testing edge cases and
+checking variable scope.
+
+## Challenge 5: Incorrect table rendering
+
+While adding color-coded status badges, the dashboard
+stopped displaying most of the table values.
+
+The issue was caused by incorrect indentation in the
+nested loops responsible for generating HTML table cells.
+
+After moving the cell generation statement inside the
+inner loop, all columns were displayed correctly.
+
+Next time, I would verify the rendered output immediately
+after modifying the HTML generation logic.
+
+## Challenge 6: Improving input forms
+
+The original interface required users to manually enter
+comma-separated values, which was inconvenient.
+
+I introduced structured input fields using JavaScript
+while keeping the existing CSV format internally.
+
+This allowed me to improve the user experience without
+rewriting the existing Python backend.
+
+I tested the interface and checked that the existing
+calculations continued to work.
