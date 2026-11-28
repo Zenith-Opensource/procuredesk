@@ -40,8 +40,8 @@ def render(values):
           </tbody></table></div>{'<p class="empty">No quotations to compare.</p>' if not ranking else ''}
         </section>
         <section><div class="section-heading"><div><p class="eyebrow">Fulfilment</p><h2>Purchase Order Tracker</h2></div></div>
-          <div class="scroll"><table><thead><tr><th>Purchase order</th><th>Due day</th><th>Outstanding</th><th>Status</th></tr></thead><tbody>
-          {''.join(f"<tr class=\"{'overdue-row' if overdue else ''}\"><td><strong>{escape(order)}</strong></td><td>{due}</td><td>{left}</td><td>{'<span class=\"badge danger\">Overdue</span>' if overdue else '<span class=\"badge\">On track</span>'}</td></tr>" for order,today,due,left,active,overdue in data['orders'])}
+          <div class="scroll"><table><thead><tr><th>Purchase order</th><th>Due day</th><th>Outstanding</th><th>Status</th><th>Days overdue</th><th>Urgency</th></tr></thead><tbody>
+          {''.join(f"<tr class=\"{'overdue-row' if overdue else ''}\"><td><strong>{escape(order)}</strong></td><td>{due}</td><td>{left}</td><td>{'<span class=\"badge danger\">Overdue</span>' if overdue else '<span class=\"badge\">On track</span>'}</td><td>{days}</td><td><span class=\"urgency urgency-{urgency.lower().replace(' ', '-')}\">{escape(urgency)}</span></td></tr>" for order,today,due,left,active,overdue,days,urgency in data['orders'])}
           </tbody></table></div>
         </section>
         <section><div class="section-heading"><div><p class="eyebrow">Supplier performance</p><h2>Supplier Reliability</h2></div></div>

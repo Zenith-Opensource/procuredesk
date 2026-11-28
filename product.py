@@ -1,5 +1,6 @@
 from workflows import quote, late, reliability
 from inputs import parse, whole, yesno
+from urgency import days_overdue, urgency_label
 TITLE='ProcureDesk'
 PROMPT='Choose a supplier for the campus shop, then check which deliveries need a follow-up.'
 FIELDS=[
@@ -17,8 +18,12 @@ def evaluate(data):
             raise ValueError('Delivery history: on-time count exceeds completed count')
         rate=reliability(on_time,completed,pending)
         rates.append((name,completed,on_time,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    follow_ups=[]
+    for order,today,due,left,active in orders:
+        days=days_overdue(today,due,left,active)
+        follow_ups.append((order,'Yes' if days else 'No',days,urgency_label(days)))
     return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)','Calculation'],[(n,q,p,d,t,f'{q} x {p} + {d} = {t}') for n,q,p,d,t in ranking]),
-            ('Order follow-up',['Order','Supplier','Today','Due day','Outstanding','Active','Overdue'],[(order,'-',today,due,left,'Yes' if active else 'No','Yes' if late(today,due,left,active) else 'No') for order,today,due,left,active in orders]),
+            ('Order follow-up',['Order','Overdue?','Days overdue','Urgency'],follow_ups),
             ('Supplier reliability',['Supplier','Completed','On-time','Reliability'],rates)]
 
 def evaluate_dashboard(data):
@@ -34,9 +39,13 @@ def evaluate_dashboard(data):
         rate=reliability(on_time,completed,pending)
         reliability_by_supplier[name]=rate
         rates.append((name,completed,on_time,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    order_rows=[]
+    for order,today,due,left,active in orders:
+        days=days_overdue(today,due,left,active)
+        order_rows.append((order,today,due,left,active,days>0,days,urgency_label(days)))
     return {
         'ranking': ranking,
-        'orders': [(order,today,due,left,active,late(today,due,left,active)) for order,today,due,left,active in orders],
+        'orders': order_rows,
         'rates': rates,
         'reliability': reliability_by_supplier,
         'supplier_count': len({name for name,*_ in quotes} | {name for name,*_ in history}),
