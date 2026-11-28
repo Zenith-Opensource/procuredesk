@@ -18,3 +18,15 @@ table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+
+select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #a5b6b8;
+    border-radius: 5px;
+    background: white;
+    color: #18323c;
+    font: 15px system-ui, sans-serif;
+    margin-bottom: 8px;
+    cursor: pointer;
+}

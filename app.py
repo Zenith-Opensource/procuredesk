@@ -11,6 +11,7 @@ from product import TITLE, PROMPT, FIELDS, evaluate
 ROOT = Path(__file__).resolve().parent
 
 def render(values):
+    strategy = values.get("strategy", "balanced")
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
@@ -23,7 +24,7 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets)
+        tables = evaluate(datasets, strategy)
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
@@ -32,7 +33,15 @@ def render(values):
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+    return Template((ROOT/'index.html').read_text()).substitute(
+        title=TITLE,
+        prompt=PROMPT,
+        fields=''.join(inputs),
+        result=result,
+        cost_selected="selected" if strategy == "cost" else "",
+        reliability_selected="selected" if strategy == "reliability" else "",
+        balanced_selected="selected" if strategy == "balanced" else ""
+        )
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):

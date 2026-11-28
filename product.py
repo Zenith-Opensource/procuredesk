@@ -1,3 +1,4 @@
+from recommendation import recommend_supplier, balanced_score
 from workflows import quote, late, reliability
 from inputs import parse, whole, yesno
 TITLE='ProcureDesk'
@@ -7,7 +8,7 @@ FIELDS=[
  ('orders','Purchase orders','Order, today (day number), due day, units still due, active (yes/no)','PO-17,12,12,4,yes\nPO-18,12,11,4,yes'),
  ('history','Delivery history','Supplier, on-time deliveries, completed deliveries, pending orders','A,3,4,2\nB,0,0,3')]
 
-def evaluate(data):
+def evaluate(data, strategy="balanced"):
     quotes = parse(data['quotes'], [str, whole, whole, whole], 'Supplier quotes')
     orders = parse(data['orders'], [str, whole, whole, whole, yesno], 'Purchase orders')
     history = parse(data['history'], [str, whole, whole, whole], 'Delivery history')
@@ -37,6 +38,7 @@ def evaluate(data):
         order_results.append((name, due, left, overdue))
 
     rates = []
+    supplier_rates = {}
 
     for name, on_time, completed, pending in history:
         if on_time > completed:
@@ -45,10 +47,76 @@ def evaluate(data):
             )
 
         rate = reliability(on_time, completed, pending)
+        supplier_rates[name] = rate
 
         rates.append(
             (name, 'No completed orders' if rate is None else f'{rate:.1f}%')
         )
+
+    suppliers = []
+
+    for name, qty, price, delivery, total in ranking:
+        suppliers.append({
+            "name": name,
+            "cost": total,
+            "reliability": supplier_rates.get(name)
+         })
+
+    recommended = recommend_supplier(suppliers, strategy)
+
+    recommendation_rows = []
+
+    if recommended is None:
+        recommendation_rows.append(
+            ("Recommendation", "Unavailable")
+        )
+
+        recommendation_rows.append(
+        ("Reason", "No eligible suppliers with sufficient data for the selected strategy.")
+        )
+
+    else:
+        recommendation_rows.append(
+        (   "Recommended supplier", recommended["name"])
+        )
+
+        recommendation_rows.append(
+            ("Delivered cost", f'{recommended["cost"]} paise')
+        )
+
+        rate = recommended["reliability"]
+
+        recommendation_rows.append(
+            ("Reliability", "Unknown" if rate is None else f"{rate:.1f}%")
+        )
+
+        recommendation_rows.append(
+            ("Strategy", strategy.capitalize())
+        )
+
+        if strategy == "cost":
+            reason = "Offers the lowest total delivered cost."
+
+        elif strategy == "reliability":
+            reason = "Has the highest known on-time delivery rate."
+
+        else:
+            reason = "Has the highest combined score, giving equal importance to cost and reliability."
+
+        recommendation_rows.append(("Reason", reason))
+
+        if strategy == "balanced":
+            lowest_cost = min(s["cost"] for s in suppliers)
+
+            score = balanced_score(
+                recommended["cost"],
+                lowest_cost,
+                recommended["reliability"]
+            )
+
+            recommendation_rows.append(
+                ("Balanced score", f"{score:.1f}/100")
+            )
 
     return [
         (
@@ -67,5 +135,10 @@ def evaluate(data):
             'Supplier reliability',
             ['Supplier', 'On-time share'],
             rates
+        ),
+        (
+        'Smart Supplier Recommendation',
+        ['Metric', 'Result'],
+        recommendation_rows
         )
     ]
