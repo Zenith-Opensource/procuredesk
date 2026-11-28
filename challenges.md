@@ -1,13 +1,19 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge 1: Preserving workflow textarea edits across Decision Journal form submissions
+- **What happened?** The starter `app.py` had a single `<form method="post" action="/">` containing the three CSV textareas (`quotes`, `orders`, `history`). Adding a separate form for the **Supplier Decision Journal** (`add_decision` and `delete_decision`) meant submitting a journal entry would not automatically include the user's modified quote/order/history textareas, causing the page to fall back to starter defaults.
+- **What did you try first, and what did you observe?** Initially, having two independent forms risked losing unsaved edits in the left-hand `Buyer Inputs` panel whenever the user clicked **Save decision to journal** or **Delete**.
+- **How did you find the cause?** Tracing `do_POST` and `render` in `app.py` showed that `render(values)` populates each textarea from `values.get(key, example)`. Any POST request missing `quotes`, `orders`, or `history` resets those fields to `FIELDS` defaults.
+- **What change resolved it?** Each journal form (`add_decision` and `delete_decision`) includes hidden inputs for `quotes`, `orders`, and `history` rendered with the current values, plus a small progressive-enhancement listener in `index.html` (`.js-sync-*`) that mirrors live textarea edits into those hidden fields. Even without JavaScript, the last evaluated workflow inputs are preserved on submit.
+- **What would you do differently next time?** For a larger multi-form application, adopting a JSON API or Post/Redirect/Get with server-side session state would avoid duplicating hidden inputs across forms.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## Challenge 2: Handling `"No completed orders"` in the Supplier Decision Journal
+- **What happened?** A key scenario in ProcureDesk is comparing an experienced supplier (e.g., Supplier A at `75.0%`) with a newer or unverified supplier (e.g., Supplier B with `0` completed deliveries and `3` pending, displayed as `No completed orders`). If the journal form only accepted numeric percentages, a buyer logging a decision for Supplier B could not enter `"No completed orders"` cleanly.
+- **What did you try first, and what did you observe?** Parsing reliability strictly with `float()` rejected `"No completed orders"`, while allowing blank inputs would silently skip validation for genuinely missing data.
+- **How did you find the cause?** Testing the reliability boundary case (`reliability(0, 0, 3) -> None`, formatted as `"No completed orders"` in `product.py`) highlighted that `None` is a valid domain state distinct from an empty form submission.
+- **What change resolved it?** `journal.parse_reliability` explicitly requires a non-empty input, maps `"no completed orders"`, `"none"`, `"n/a"`, and `"na"` (case-insensitive) to `None`, strips an optional `%` suffix on numeric inputs, and enforces `0.0 <= value <= 100.0` with `math.isfinite`.
+- **What would you do differently next time?** Confirming domain representations (`None` vs. numeric percentage) at schema design time prevents mismatches between display tables and input validators.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## Challenge 3: Isolating automated tests from the local journal file
+- **What happened?** `app.py` persists entries to `decision_journal.jsonl` in the repository root. Running unit and HTTP integration tests directly against the default path would either pollute the user's live demo journal or leave dirty untracked data behind.
+- **What change resolved it?** `journal.record_decision`, `journal.load_decisions`, `journal.delete_decision`, `app.render`, and `app.handle_post_data` all accept an injectable `journal_path` parameter defaulting to `DEFAULT_JOURNAL_PATH`, and `app.Handler` reads `self.journal_path`. In `test_regressions.py`, every test runs inside `tempfile.TemporaryDirectory()`, and `decision_journal.jsonl` is listed in `.gitignore`.
