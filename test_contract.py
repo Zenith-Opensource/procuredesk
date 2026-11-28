@@ -181,3 +181,17 @@ class ContractTests(unittest.TestCase):
 
     def test_reliability_19(self):
         self.assertEqual(workflows.reliability(*[4, 5, 3]), 80.0)
+
+    # My regression test cases
+
+    # Regression test cases for quote()
+    def test_quote_regression(self):
+        self.assertEqual(workflows.quote(0, 250, 100), 100)
+
+    # Regression test cases for late()
+    def test_late_regression(self):
+        self.assertEqual(workflows.late(10, 10, 5, True), False)
+
+    # Regression test cases for reliability()
+    def test_reliability_regression(self):
+        self.assertEqual(workflows.reliability(0, 0, 5), None)

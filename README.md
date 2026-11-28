@@ -9,6 +9,7 @@ Run `python3 app.py` from the repository root using Python 3.9 or newer (Windows
 ## Issue 1 · Compare delivered costs
 
 For a single order in paise, return units times unit price plus the once-per-order delivery charge.
+In the browser app, choose the quote-ranking field and sort direction. By default, quotes are ordered by lowest delivered total first.
 
 ## Issue 2 · Identify overdue orders
 
