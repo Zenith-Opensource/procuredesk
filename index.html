@@ -1,5 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>$title | Zenith School of AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="school">ZENITH SCHOOL OF AI</p>
+      <h1>$title</h1>
+      <p>$prompt</p>
+    </header>
+    <div class="workspace">
+      <section class="inputs-panel">
+        <h2>Buyer Inputs</h2>
+        <form method="post" action="/" id="workflow-form">
+          <input type="hidden" name="action" value="evaluate">
+          $fields
+          <div class="form-actions">
+            <button type="submit">Evaluate workflows</button>
+            <a class="btn-secondary" href="/">Reset example</a>
+          </div>
+        </form>
+      </section>
+      <article aria-label="Results">$result</article>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var workflowKeys = ["quotes", "orders", "history"];
+      workflowKeys.forEach(function (key) {
+        var area = document.getElementById(key);
+        if (!area) return;
+        area.addEventListener("input", function () {
+          document.querySelectorAll(".js-sync-" + key).forEach(function (el) {
+            el.value = area.value;
+          });
+        });
+      });
+
+      document.querySelectorAll(".js-prefill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var s = document.getElementById("selected_supplier");
+          var c = document.getElementById("quoted_cost");
+          var r = document.getElementById("supplier_reliability");
+          var cmp = document.getElementById("compared_supplier");
+          var cmpCost = document.getElementById("cheapest_cost");
+          var reason = document.getElementById("reason");
+          if (s) s.value = btn.dataset.supplier || "";
+          if (c) c.value = btn.dataset.cost || "";
+          if (r) r.value = btn.dataset.reliability || "";
+          if (cmp) cmp.value = btn.dataset.compared || "";
+          if (cmpCost) cmpCost.value = btn.dataset.comparedCost || "";
+          if (reason) {
+            reason.focus();
+            reason.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

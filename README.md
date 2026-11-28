@@ -1,23 +1,39 @@
 # ProcureDesk
 
-A buyer has five quotations for one item and several partially delivered orders. Help the buyer compare delivered costs, see what is overdue and judge supplier reliability.
+A buyer has supplier quotations for an item, active and completed purchase orders, and delivery history records. ProcureDesk helps the buyer compare full delivered costs, spot overdue active orders that need follow-up, measure on-time supplier reliability, and record supplier selection decisions.
 
-## Start the browser app
+## Setup and launch
 
-Run `python3 app.py` from the repository root using Python 3.9 or newer (Windows: `py -3 app.py`). Open http://127.0.0.1:8765. See [STUDENT-START.md](STUDENT-START.md) for the full setup.
+Use Python 3.9 or newer (all dependencies come from the Python standard library; no `pip install` is required).
 
-## Issue 1 · Compare delivered costs
+```bash
+python3 app.py
+```
 
-For a single order in paise, return units times unit price plus the once-per-order delivery charge.
+On Windows, replace `python3` with `py -3`. Open **http://127.0.0.1:8765** in your browser. If port `8765` is busy, run:
 
-## Issue 2 · Identify overdue orders
+```bash
+python3 app.py --port 8766
+```
 
-Day numbers use the same calendar. An order is overdue strictly after its due day when units remain outstanding and the order is active.
+## Run tests and offline demo
 
-## Issue 3 · Explain supplier reliability
+```bash
+python3 -m unittest discover -v
+python3 demo.py
+```
 
-Return the percentage of completed orders delivered on time, rounded to one decimal. Return None when no orders are complete. Pending orders are excluded.
+- Starter baseline (before fixes): `62` passing and `238` intentional failures out of `300` supplied tests.
+- Current state: `312` passing tests (`300` supplied contract tests + `12` regression and HTTP integration tests in `test_regressions.py`).
 
-## Your contribution
+## Workflows implemented
 
-Fix the three workflows and build one original feature using HTML/CSS and Python. Keep the supplied tests intact and add regression tests. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [issue briefs](ISSUES.md).
+1. **Compare delivered costs (`workflows.quote`)**: Calculates `units * unit_price + freight` (charging delivery once per order), ranks suppliers from lowest to highest total, shows the arithmetic (`10 × 110 + 0 = 1,100`), and highlights the preferred supplier.
+2. **Identify overdue orders (`workflows.late`)**: Marks an order overdue only when `active` is `True`, `today > due`, and `remaining > 0`. Orders due today (`PO-17`), closed/inactive orders, and orders with `0` units remaining are not overdue.
+3. **Explain supplier reliability (`workflows.reliability`)**: Computes `round(100 * on_time / completed, 1)` from completed orders only (excluding pending orders), returning `None` (rendered as `No completed orders`) when `completed == 0`.
+4. **Supplier Decision Journal (`journal.py`)**: Lets the buyer record why a supplier was chosen—especially when paying slightly more for higher proven reliability—with input validation, one-click quote prefill, persistent storage in `decision_journal.jsonl`, and entry deletion.
+
+## Documentation
+
+- Contribution & evaluation docs: [approach.md](approach.md), [challenges.md](challenges.md), [optimizations.md](optimizations.md), [ai-usage.md](ai-usage.md)
+- Viva & mentor guides: [VIVA_PREPARATION.md](VIVA_PREPARATION.md), [MENTOR_PRESENTATION.md](MENTOR_PRESENTATION.md), [PRESENTATION_SCRIPT.md](PRESENTATION_SCRIPT.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md), [CODEBASE_WALKTHROUGH.md](CODEBASE_WALKTHROUGH.md), [MENTOR_QA.md](MENTOR_QA.md)
