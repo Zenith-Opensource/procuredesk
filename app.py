@@ -7,11 +7,10 @@ from urllib.parse import parse_qs
 import csv
 from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate_dashboard
-from decisions import save_decision, list_decisions
 
 ROOT = Path(__file__).resolve().parent
 
-def render(values, message=None, message_type='success'):
+def render(values):
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
@@ -27,7 +26,6 @@ def render(values, message=None, message_type='success'):
             datasets[key] = rows
         data = evaluate_dashboard(datasets)
         ranking = data['ranking']
-        cheapest = ranking[0][4] if ranking else None
         avg = f"{data['average_reliability']:.1f}%" if data['average_reliability'] is not None else "No completed orders"
         dashboard = f'''
         <section class="overview" aria-label="Dashboard overview">
@@ -54,36 +52,7 @@ def render(values, message=None, message_type='success'):
         '''
     except (ValueError, csv.Error) as e:
         dashboard = '<section class="error-panel" role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
-    alert = f'<div class="alert-message {message_type}" role="status">{escape(message)}</div>' if message else ''
-    decisions = list_decisions()
-    decision_rows = ''.join(
-        f"<article class=\"decision-card\"><div><p class=\"eyebrow\">Selected supplier</p><h3>{escape(d['selectedSupplier'])}</h3></div>"
-        f"<dl><div><dt>Cheapest</dt><dd>{escape(d['cheapestSupplier'])} ({d['cheapestCost']} paise)</dd></div>"
-        f"<div><dt>Additional cost</dt><dd>{d['additionalCost']} paise</dd></div>"
-        f"<div><dt>Reliability</dt><dd>{d['reliability']:.1f}%</dd></div></dl>"
-        f"<p><strong>Reason:</strong> {escape(d['reason'])}</p></article>"
-        if d.get('reliability') is not None else
-        f"<article class=\"decision-card\"><div><p class=\"eyebrow\">Selected supplier</p><h3>{escape(d['selectedSupplier'])}</h3></div>"
-        f"<dl><div><dt>Cheapest</dt><dd>{escape(d['cheapestSupplier'])} ({d['cheapestCost']} paise)</dd></div>"
-        f"<div><dt>Additional cost</dt><dd>{d['additionalCost']} paise</dd></div>"
-        f"<div><dt>Reliability</dt><dd>No completed orders</dd></div></dl>"
-        f"<p><strong>Reason:</strong> {escape(d['reason'])}</p></article>"
-        for d in decisions
-    )
-    tracker = f'''
-    <section><div class="section-heading"><div><p class="eyebrow">Procurement decision</p><h2>Supplier Decision Tracker</h2></div></div>
-      <form class="decision-form" method="post" action="/decide">
-        <label>Selected supplier<input name="selected_supplier" required></label>
-        <label>Cheapest supplier<input name="cheapest_supplier" required></label>
-        <label>Selected cost (paise)<input name="selected_cost" type="number" min="0" required></label>
-        <label>Cheapest cost (paise)<input name="cheapest_cost" type="number" min="0" required></label>
-        <label>Reliability (%)<input name="reliability" type="number" min="0" max="100" step="0.1" placeholder="Leave blank if none"></label>
-        <label class="reason">Selection reason<textarea name="reason" rows="3" required></textarea></label>
-        <button type="submit">Save decision</button>
-      </form>
-      <div class="decision-history">{decision_rows if decision_rows else '<p class="empty">No supplier decisions saved yet.</p>'}</div>
-    </section>'''
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),dashboard=dashboard+tracker,alert=alert)
+    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),dashboard=dashboard)
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):
@@ -102,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path not in ('/','/decide'):
+        if self.path != '/':
             return self.send_error(404)
         try:
             size=int(self.headers.get('Content-Length','0'))
@@ -111,22 +80,6 @@ class Handler(BaseHTTPRequestHandler):
             values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        if self.path == '/decide':
-            values={key:v[0] for key,v in values.items()}
-            try:
-                reliability = float(values['reliability']) if values.get('reliability','').strip() else None
-                save_decision(
-                    values.get('selected_supplier',''),
-                    values.get('cheapest_supplier',''),
-                    int(values.get('selected_cost','-1')),
-                    int(values.get('cheapest_cost','-1')),
-                    values.get('reason',''),
-                    reliability,
-                )
-                self.respond(render({}, 'Supplier decision saved.', 'success').encode(),'text/html; charset=utf-8')
-            except (ValueError, KeyError) as exc:
-                self.respond(render({}, str(exc), 'error').encode(),'text/html; charset=utf-8')
-            return
         self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
 
 if __name__=='__main__':

@@ -1,8 +1,5 @@
-import tempfile
 import unittest
-from pathlib import Path
 
-import decisions
 import workflows
 from product import evaluate
 
@@ -46,35 +43,6 @@ class WorkflowRegressionTests(unittest.TestCase):
         self.assertEqual(ranking[0][0], "B")
         self.assertEqual(ranking[0][4], 1100)
         self.assertIn("10 x 110 + 0 = 1100", ranking[0][5])
-
-
-class DecisionRegressionTests(unittest.TestCase):
-    def setUp(self):
-        self.tempdir = tempfile.TemporaryDirectory()
-        self.original_file = decisions.DECISIONS_FILE
-        decisions.DECISIONS_FILE = Path(self.tempdir.name) / "decisions.json"
-
-    def tearDown(self):
-        decisions.DECISIONS_FILE = self.original_file
-        self.tempdir.cleanup()
-
-    def test_save_and_retrieve_decision(self):
-        saved = decisions.save_decision("A", "B", 1200, 1100,
-                                        "Better delivery reliability", 95.0)
-        self.assertEqual(saved["additionalCost"], 100)
-        self.assertEqual(len(decisions.list_decisions()), 1)
-
-    def test_empty_reason_is_rejected(self):
-        with self.assertRaises(ValueError):
-            decisions.save_decision("A", "B", 1200, 1100, "   ", 95)
-
-    def test_missing_supplier_is_rejected(self):
-        with self.assertRaises(ValueError):
-            decisions.save_decision("", "B", 1200, 1100, "Reliable", None)
-
-    def test_negative_cost_is_rejected(self):
-        with self.assertRaises(ValueError):
-            decisions.save_decision("A", "B", -1, 1100, "Reliable", None)
 
 
 if __name__ == "__main__":
