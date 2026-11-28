@@ -1,5 +1,5 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+Used GitHub Copilot through Copilot SDK in VS Code to trace the baseline, diagnose workflow failures, add regressions, implement preferred-row highlighting, and draft concise evidence.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+I reviewed code and test results before accepting changes. No private credentials or secrets were shared.

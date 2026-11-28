@@ -1,13 +1,12 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Main challenge
+Three failures had similar symptoms but different rules. I ran named contract tests, traced them through `workflows.py`, and fixed one guarded condition at a time.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## Edge cases
+- `late()` could not treat the due day or zero/negative remaining as overdue.
+- `reliability()` could not divide by completed plus pending or use pending as a denominator.
+- Quote arithmetic could not apply freight per unit.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## Result
+The fixes are isolated in `workflows.py`, with 13 focused regression tests covering normal and boundary cases. Named tests and full discovery confirmed the behavior.

@@ -1,10 +1,12 @@
 # Optimizations
 
 ## Implemented
-Describe any improvement to speed, memory use, reliability, clarity, or usability. Include a before-and-after measurement if you have one; do not invent measurements.
+- Direct guards replace broad date and denominator logic.
+- Quotes are ranked once and the first lowest-cost row is marked `Preferred`.
+- The browser uses one calculation path, from `workflows.quote()` to `product.evaluate()` to HTML.
 
-## Considered but not implemented
-Describe other options and why you did not implement them within the evaluation scope.
+## Verification
+No wall-clock claim is made. Evidence is test correctness and observed browser/CLI output.
 
-## Future improvements
-List the next improvements you would make with more time, data, or production infrastructure.
+## Not added
+No database, JavaScript framework, or template engine was needed. The standard-library Python, HTML, and CSS implementation is sufficient.
