@@ -1,7 +1,7 @@
 from workflows import quote, late, reliability
 from inputs import parse, whole, yesno
 TITLE='ProcureDesk'
-PROMPT='Choose a supplier for the campus shop, then check which deliveries need a follow-up.'
+PROMPT='Choose a supplier for the campus shop, then review overdue orders and their polite follow-up messages.'
 FIELDS=[
  ('quotes','Supplier quotes','Supplier, units requested, price per unit (paise), delivery per order (paise)','A,10,100,200\nB,10,110,0'),
  ('orders','Purchase orders','Order, today (day number), due day, units still due, active (yes/no)','PO-17,12,12,4,yes\nPO-18,12,11,4,yes'),
@@ -17,6 +17,16 @@ def evaluate(data):
             raise ValueError('Delivery history: on-time count exceeds completed count')
         rate=reliability(on_time,completed,pending)
         rates.append((name,'No completed orders' if rate is None else f'{rate:.1f}%'))
+    
+    # My original feature
+    order_follow_ups=[]
+    for name,today,due,left,active in orders:
+        overdue=late(today,due,left,active)
+        message=(f'Hello, could you please share an update on {name}? '
+                 'This order is past its due date. Thank you.'
+                 if overdue else 'No follow-up required.')
+        order_follow_ups.append((name,'Yes' if overdue else 'No',message))
+    
     return [('Quote ranking (lowest total first)',['Supplier','Units','Unit price (paise)','Delivery (paise)','Delivered total (paise)'],ranking),
-            ('Order follow-up',['Order','Overdue?'],[(name,'Yes' if late(today,due,left,active) else 'No') for name,today,due,left,active in orders]),
+            ('Order follow-up',['Order','Overdue?','Follow-up message'],order_follow_ups),
             ('Supplier reliability',['Supplier','On-time share'],rates)]
