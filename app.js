@@ -55,7 +55,7 @@ function setTheme(name) {
     themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOption === name)));
 }
 themeButtons.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeOption)));
-setTheme(document.documentElement.dataset.theme || 'light');
+setTheme(document.documentElement.dataset.theme || 'noir');
 
 /* Dashboard summary built from the result tables */
 function tableRows(title) {
@@ -79,7 +79,10 @@ function drawBars(target, items, emptyText) {
         const row = el('div', 'bar-row');
         const track = el('div', 'bar-track');
         const fill = el('div', 'bar-fill');
-        fill.style.width = `${Math.max(0, Math.min(100, share))}%`;
+        fill.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            fill.style.width = `${Math.max(0, Math.min(100, share))}%`;
+        }));
         track.append(fill);
         row.append(el('span', '', label), track, el('strong', '', text));
         target.append(row);
@@ -90,16 +93,28 @@ function rupees(paise) {
     return `${(paise).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
+function countUp(selector, target, format) {
+    const node = document.querySelector(selector);
+    if (!Number.isFinite(target)) { node.textContent = '-'; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    const duration = reduce ? 0 : 1100;
+    (function frame(now) {
+        const t = duration ? Math.min(1, (now - start) / duration) : 1;
+        node.textContent = format(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(frame);
+    })(start);
+}
+
 function updateDashboard() {
     const ranking = tableRows('Quote ranking');
     const orders = tableRows('Order follow-up');
     const reliability = tableRows('Supplier reliability');
     const totals = ranking.map((r) => Number(r[4]));
-    const set = (id, value) => { document.querySelector(id).textContent = value; };
-    set('#kpi-quotes', ranking.length || '-');
-    set('#kpi-best', totals.length ? rupees(Math.min(...totals)) : '-');
-    set('#kpi-overdue', orders.length ? orders.filter((r) => r[1] === 'Yes').length : '-');
-    set('#kpi-suppliers', reliability.length || '-');
+    countUp('#kpi-quotes', ranking.length || NaN, String);
+    countUp('#kpi-best', totals.length ? Math.min(...totals) : NaN, rupees);
+    countUp('#kpi-overdue', orders.length ? orders.filter((r) => r[1] === 'Yes').length : NaN, String);
+    countUp('#kpi-suppliers', reliability.length || NaN, String);
 
     const top = Math.max(...totals, 1);
     drawBars(document.querySelector('#chart-totals'),
@@ -119,3 +134,48 @@ document.querySelector('#search').addEventListener('input', (event) => {
     });
 });
 
+
+/* Animated background: drifting light lines and wireframe ridges */
+(function buildBackground() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const lines = document.querySelector('.lines');
+    for (let i = 0; i < 7; i++) {
+        const line = document.createElement('i');
+        line.style.left = `${8 + i * 14 + (i % 2) * 3}%`;
+        line.style.setProperty('--d', `${10 + (i * 3) % 9}s`);
+        line.style.setProperty('--dl', `-${i * 2}s`);
+        lines.append(line);
+    }
+    document.querySelectorAll('.ridge').forEach((svg, side) => {
+        for (let k = 0; k < 22; k++) {
+            let d = '';
+            for (let x = 0; x <= 600; x += 10) {
+                const peak = 150 * Math.exp(-Math.pow((x - 220) / 170, 2)) + 60 * Math.sin(x / 38 + k * 0.18 + side);
+                const y = 130 + k * 13 - peak + 14 * Math.sin(x / 9 + k);
+                d += `${x ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
+            }
+            const path = document.createElementNS(ns, 'path');
+            path.setAttribute('d', d);
+            path.style.animationDelay = `-${(k * 0.35).toFixed(2)}s`;
+            svg.append(path);
+        }
+    });
+})();
+
+/* Scroll reveal and cursor glow on cards */
+(function motion() {
+    const targets = document.querySelectorAll('.kpi, .insights section, .workspace > section, article[aria-label=Results] > section');
+    targets.forEach((node, i) => { node.classList.add('reveal'); node.style.transitionDelay = `${(i % 4) * 80}ms`; });
+    if (!('IntersectionObserver' in window)) { targets.forEach((n) => n.classList.add('in')); return; }
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+    }), { threshold: 0.08 });
+    targets.forEach((node) => seen.observe(node));
+    document.addEventListener('pointermove', (event) => {
+        const card = event.target.closest && event.target.closest('section, .kpi');
+        if (!card) return;
+        const box = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+        card.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+})();
